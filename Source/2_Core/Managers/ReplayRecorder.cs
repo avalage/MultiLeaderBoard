@@ -123,6 +123,7 @@ namespace BeatLeader {
         private readonly Dictionary<NoteData, int> _noteIdCache = new();
         private readonly Dictionary<int, NoteEvent> _noteEventCache = new();
         private int _noteId;
+        private int _skippedUnknownNoteEventLogs;
 
         private readonly Dictionary<ObstacleController, int> _wallCache = new();
         private readonly Dictionary<int, WallEvent> _wallEventCache = new();
@@ -311,11 +312,12 @@ namespace BeatLeader {
         private void OnNoteWasCut(NoteController noteController, in NoteCutInfo noteCutInfo) {
             if (_stopRecording) return;
 
-            var noteId = _noteIdCache[noteCutInfo.noteData];
-            var noteEvent = _noteEventCache[noteId];
+            if (!TryGetNoteEvent(noteCutInfo.noteData, out var noteEvent, "cut")) return;
+
             noteEvent.noteCutInfo = noteCutInfo;
 
-            if (UnityEngine.Vector3.Dot(noteCutInfo.cutNormal, noteCutInfo.cutPoint - noteController.noteTransform.position) <= 0) {
+            if (noteController?.noteTransform != null &&
+                UnityEngine.Vector3.Dot(noteCutInfo.cutNormal, noteCutInfo.cutPoint - noteController.noteTransform.position) <= 0) {
                 noteEvent.noteCutInfo.cutDistanceToCenterPositive = true;
             }
         }
@@ -337,8 +339,7 @@ namespace BeatLeader {
                 var noteData = scoringElement.noteData;
                 if (scoringElement is MissScoringElement && noteData.scoringType == NoteData.ScoringType.NoScore) continue;
 
-                var noteId = _noteIdCache[noteData];
-                var noteEvent = _noteEventCache[noteId];
+                if (!TryGetNoteEvent(noteData, out var noteEvent, "late-update")) continue;
                 noteEvent.eventTime = songTime;
                 _replay.notes.Add(noteEvent);
             }
@@ -348,8 +349,8 @@ namespace BeatLeader {
             if (_stopRecording) return;
 
             var noteData = scoringElement.noteData;
-            var noteId = _noteIdCache[noteData];
-            var noteEvent = _noteEventCache[noteId];
+            if (!TryGetNoteEvent(noteData, out var noteEvent, "scoring-finished")) return;
+
             var isBomb = noteData.colorType == ColorType.None;
 
             switch (scoringElement) {
@@ -371,6 +372,34 @@ namespace BeatLeader {
                     break;
                 }
             }
+        }
+
+        private bool TryGetNoteEvent(NoteData noteData, out NoteEvent noteEvent, string source) {
+            noteEvent = null!;
+
+            if (noteData == null) {
+                LogSkippedUnknownNoteEvent(source, null);
+                return false;
+            }
+
+            if (!_noteIdCache.TryGetValue(noteData, out var noteId) ||
+                !_noteEventCache.TryGetValue(noteId, out noteEvent)) {
+                LogSkippedUnknownNoteEvent(source, noteData);
+                return false;
+            }
+
+            return true;
+        }
+
+        private void LogSkippedUnknownNoteEvent(string source, NoteData? noteData) {
+            if (_skippedUnknownNoteEventLogs >= 5) return;
+            _skippedUnknownNoteEventLogs++;
+
+            var details = noteData == null
+                ? "noteData=null"
+                : $"time={noteData.time:0.###}, line={noteData.lineIndex}, layer={noteData.noteLineLayer}, color={noteData.colorType}, scoring={noteData.scoringType}";
+
+            Plugin.Log.Debug($"[ReplayRecorder] Skipped orphan note event from {source}; {details}. This can happen when another mod rewinds/replays note events.");
         }
 
         #endregion

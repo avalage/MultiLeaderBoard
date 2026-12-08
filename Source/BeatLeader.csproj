@@ -10,6 +10,7 @@
     <DisableCopyToGame>true</DisableCopyToGame>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
+    <PathMap>$(MSBuildProjectDirectory)=beat-leader-beat-saber-1-40\work\beatleader-mod\Source</PathMap>
   </PropertyGroup>
   <PropertyGroup>
     <Copyright>Copyright © 2024</Copyright>
