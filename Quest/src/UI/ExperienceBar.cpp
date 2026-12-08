@@ -22,16 +22,24 @@
 
 using namespace UnityEngine;
 
-DEFINE_TYPE(BeatLeader, ExperienceBarComponent);
+DEFINE_TYPE(MultiLeaderboard, ExperienceBarComponent);
 
 namespace BeatLeader {
     namespace {
         bool firstInProgressHasRun = false;
     }
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void ExperienceBarComponent::ctor() {
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void ExperienceBarComponent::Update() {
         if (_initialized && _level != 100 && (_isIdle || _isAnimated)) {
             _elapsedTime += Time::get_deltaTime();
@@ -87,6 +95,8 @@ namespace BeatLeader {
             SetMaterialProperties();
         }
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     namespace {
         void SetHorizontalFill(UnityEngine::RectTransform* rectTransform, float from, float to) {
@@ -129,6 +139,9 @@ namespace BeatLeader {
         }
     }
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void ExperienceBarComponent::SetMaterialProperties() {
         if (_level == 100) {
             _expProgress = 1;
@@ -159,6 +172,8 @@ namespace BeatLeader {
             _materialInstance->SetFloat(HighlightPropertyId, _highlight);
         }
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     void ExperienceBar::OnInitialize() 
     {
@@ -179,10 +194,15 @@ namespace BeatLeader {
         BeatLeader::PrestigePanelStatic::RequestStateChanged.unhook(prestigeRequestStateChangedCallbackFunc);
     }
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void ExperienceBarComponent::OnClick() 
     {
         ReeModalSystem::OpenModal<BeatLeader::PrestigePanel>(this->_parent->get_parent()->transform, nullptr);
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     void ExperienceBar::OnExperienceBarConfigChanged(bool enabled) 
     {
@@ -263,6 +283,9 @@ namespace BeatLeader {
         return requiredExp;
     }
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void ExperienceBarComponent::SetLevelText(int level) {
         if (BeatLeader::DarkGoldTheme::Enabled()) {
             _levelTextHolder->set_color(BeatLeader::DarkGoldTheme::AccentYellow);
@@ -287,7 +310,12 @@ namespace BeatLeader {
         }
         _nextLevelTextHolder->gameObject->SetActive(true);
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void ExperienceBarComponent::HideLevelText() {
       _levelTextHolder->gameObject->SetActive(false);
       _nextLevelTextHolder->gameObject->SetActive(false);
@@ -295,6 +323,8 @@ namespace BeatLeader {
           _hoverHint->set_text("");
       }
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     void ExperienceBar::ResetExperienceBarData(bool refreshVisual) 
     {

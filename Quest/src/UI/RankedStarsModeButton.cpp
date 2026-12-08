@@ -9,7 +9,7 @@
 #include "UnityEngine/RectTransform.hpp"
 #include "UnityEngine/UI/LayoutRebuilder.hpp"
 
-DEFINE_TYPE(BeatLeader, RankedStarsModeButtonComponent);
+DEFINE_TYPE(MultiLeaderboard, RankedStarsModeButtonComponent);
 
 namespace BeatLeader {
 

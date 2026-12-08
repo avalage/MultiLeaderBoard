@@ -17,7 +17,9 @@
 #include <unordered_map>
 #include <stack>
 
-DECLARE_CLASS_CUSTOM(BeatLeader, ReeModalSystemComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class ReeModalSystemComponent; }
+namespace BeatLeader { using ReeModalSystemComponent = ::MultiLeaderboard::ReeModalSystemComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, ReeModalSystemComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(UnityEngine::Transform*, _container);
     DECLARE_INSTANCE_FIELD(HMUI::ModalView*, _modalView);
     DECLARE_INSTANCE_FIELD(HMUI::Screen*, _screen);

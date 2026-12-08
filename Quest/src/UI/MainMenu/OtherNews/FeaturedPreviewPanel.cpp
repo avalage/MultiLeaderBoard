@@ -11,7 +11,7 @@
 #include "UI/Components/SmoothHoverController.hpp"
 #include "UI/Components/SimpleClickHandler.hpp"
 
-DEFINE_TYPE(BeatLeader, FeaturedPreviewComponent);
+DEFINE_TYPE(MultiLeaderboard, FeaturedPreviewComponent);
 
 namespace BeatLeader {
     void FeaturedPreviewPanel::OnInitialize() {
@@ -57,6 +57,9 @@ namespace BeatLeader {
         }
     }
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void FeaturedPreviewComponent::SetupData(StringW previewUrl, StringW topText, StringW bottomText, StringW buttonText, System::Action* buttonAction, System::Action* backgroundAction) {
         if (_topText) {
             _topText->set_text(" " + topText);
@@ -80,6 +83,8 @@ namespace BeatLeader {
             }
         });
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     StringW FeaturedPreviewPanel::GetContent() {
         return StringW(R"(

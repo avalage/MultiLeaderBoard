@@ -15,13 +15,17 @@
 #include <string>
 #include <string_view>
 
-DECLARE_CLASS_CUSTOM(BeatLeader, CaptorClanTagComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class CaptorClanTagComponent; }
+namespace BeatLeader { using CaptorClanTagComponent = ::MultiLeaderboard::CaptorClanTagComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, CaptorClanTagComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(UnityEngine::RectTransform*, container);
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, _backgroundImage);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _textComponent);
 };
 
-DECLARE_CLASS_CUSTOM(BeatLeader, CaptorClanComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class CaptorClanComponent; }
+namespace BeatLeader { using CaptorClanComponent = ::MultiLeaderboard::CaptorClanComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, CaptorClanComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, _background);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _captorClanText);
     DECLARE_INSTANCE_FIELD(BeatLeader::CaptorClanTagComponent*, _captorClanTag);

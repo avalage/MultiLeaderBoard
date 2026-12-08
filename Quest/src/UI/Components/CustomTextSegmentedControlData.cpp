@@ -10,11 +10,11 @@
 #include "UnityEngine/RectTransform.hpp"
 #include "HMUI/TextSegmentedControlCell.hpp"
 
-DEFINE_TYPE(QuestUI, CustomTextSegmentedControlData);
+DEFINE_TYPE(MultiLeaderboard::QuestUI, CustomTextSegmentedControlData);
 
 using namespace UnityEngine;
 
-namespace QuestUI
+namespace MultiLeaderboard::QuestUI
 {
     void CustomTextSegmentedControlData::ctor()
     {

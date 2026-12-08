@@ -5,25 +5,65 @@
 #include <utility>
 #include "main.hpp"
 
-DEFINE_TYPE(BeatLeader, Bundle);
+DEFINE_TYPE(MultiLeaderboard, Bundle);
 
 AssetBundle* BundleLoader::assetBundle;
 BeatLeader::Bundle* BundleLoader::bundle;
 
+static AssetBundle* FindLoadedBeatLeaderBundle() {
+    auto loaded = UnityEngine::AssetBundle::GetAllLoadedAssetBundles_Native();
+    if (!loaded) return nullptr;
+    for (int i = 0; i < loaded.size(); i++) {
+        auto* ab = loaded[i].ptr();
+        if (!ab) continue;
+        auto names = ab->GetAllAssetNames();
+        if (!names) continue;
+        for (int j = 0; j < names.size(); j++) {
+            std::string n = toLower(static_cast<std::string>(names[j]));
+            if (n.find("bl_defaultavatar") != std::string::npos || n.find("bl_locationicon") != std::string::npos) {
+                return ab;
+            }
+        }
+    }
+    return nullptr;
+}
+
 custom_types::Helpers::Coroutine BundleLoader::LoadBundle(UnityEngine::GameObject* container)
 {
     if (assetBundle == NULL) {
-        ArrayW<uint8_t> bytes(bl_bundle::getLength());
-        std::copy(bl_bundle::getData(), bl_bundle::getData() + bl_bundle::getLength(), bytes.begin());
+        if (IsStockBeatLeaderPresent()) {
+            // Wait for stock BeatLeader (libbl.so) to load bl.bundle first so we never collide in Unity's AssetBundle registry
+            for (int waitFrames = 0; waitFrames < 300 && assetBundle == NULL; waitFrames++) {
+                assetBundle = FindLoadedBeatLeaderBundle();
+                if (assetBundle != NULL) {
+                    BeatLeaderLogger.info("[Coexist] Reusing already-loaded BeatLeader AssetBundle from stock libbl.so (frame {})", waitFrames);
+                    break;
+                }
+                co_yield nullptr;
+            }
+        }
 
-        using AssetBundle_LoadFromMemoryAsync = function_ptr_t<UnityEngine::AssetBundleCreateRequest*, ArrayW<uint8_t>, int>;
-        static auto assetBundle_LoadFromMemoryAsync = reinterpret_cast<AssetBundle_LoadFromMemoryAsync>(il2cpp_functions::resolve_icall("UnityEngine.AssetBundle::LoadFromMemoryAsync_Internal"));
+        if (assetBundle == NULL) {
+            ArrayW<uint8_t> bytes(bl_bundle::getLength());
+            std::copy(bl_bundle::getData(), bl_bundle::getData() + bl_bundle::getLength(), bytes.begin());
 
-        auto req = assetBundle_LoadFromMemoryAsync(bytes, 0);
-        req->set_allowSceneActivation(true);
-        co_yield reinterpret_cast<System::Collections::IEnumerator*>(req);
+            using AssetBundle_LoadFromMemoryAsync = function_ptr_t<UnityEngine::AssetBundleCreateRequest*, ArrayW<uint8_t>, int>;
+            static auto assetBundle_LoadFromMemoryAsync = reinterpret_cast<AssetBundle_LoadFromMemoryAsync>(il2cpp_functions::resolve_icall("UnityEngine.AssetBundle::LoadFromMemoryAsync_Internal"));
 
-        assetBundle = req->get_assetBundle();
+            auto req = assetBundle_LoadFromMemoryAsync(bytes, 0);
+            req->set_allowSceneActivation(true);
+            co_yield reinterpret_cast<System::Collections::IEnumerator*>(req);
+
+            assetBundle = req->get_assetBundle();
+            if (assetBundle == NULL) {
+                assetBundle = FindLoadedBeatLeaderBundle();
+            }
+        }
+    }
+
+    if (assetBundle == NULL) {
+        BeatLeaderLogger.error("[BundleLoader] Failed to obtain BeatLeader AssetBundle!");
+        co_return;
     }
 
     bundle = container->AddComponent<BeatLeader::Bundle*>();

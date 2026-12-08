@@ -17,7 +17,9 @@
 #include <unordered_map>
 #include <stdexcept>
 
-DECLARE_CLASS_CODEGEN(BeatLeader, ContentStateListener, UnityEngine::MonoBehaviour) {
+namespace MultiLeaderboard { class ContentStateListener; }
+namespace BeatLeader { using ContentStateListener = ::MultiLeaderboard::ContentStateListener; }
+DECLARE_CLASS_CODEGEN(MultiLeaderboard, ContentStateListener, UnityEngine::MonoBehaviour) {
     DECLARE_INSTANCE_FIELD(System::Action_1<bool>*, StateChangedEvent);
 
     DECLARE_INSTANCE_METHOD(void, OnEnable);
@@ -32,7 +34,9 @@ class ReeComponentState {
     static const int HierarchySet = 3;
 };
 
-DECLARE_CLASS_CODEGEN(BeatLeader, ReeComponent, UnityEngine::MonoBehaviour) {
+namespace MultiLeaderboard { class ReeComponent; }
+namespace BeatLeader { using ReeComponent = ::MultiLeaderboard::ReeComponent; }
+DECLARE_CLASS_CODEGEN(MultiLeaderboard, ReeComponent, UnityEngine::MonoBehaviour) {
     DECLARE_INSTANCE_FIELD(UnityEngine::Transform*, _uiComponent);
     DECLARE_INSTANCE_FIELD(UnityEngine::Transform*, _parent);
     DECLARE_INSTANCE_FIELD(UnityEngine::Transform*, _content);

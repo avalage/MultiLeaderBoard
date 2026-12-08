@@ -18,7 +18,7 @@
 using namespace BSML;
 using namespace std;
 
-DEFINE_TYPE(BeatLeader, VotingButton);
+DEFINE_TYPE(MultiLeaderboard, VotingButton);
 
 static int SpinnerValuePropertyId;
 static int GradientValuePropertyId;

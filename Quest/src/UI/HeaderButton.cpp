@@ -4,7 +4,7 @@
 #include "include/UI/DarkGoldTheme.hpp"
 #include "include/UI/Components/SmoothHoverController.hpp"
 
-DEFINE_TYPE(BeatLeader, HeaderButtonComponent);
+DEFINE_TYPE(MultiLeaderboard, HeaderButtonComponent);
 
 namespace {
     UnityEngine::Color SelectedColor = UnityEngine::Color(0.0f, 0.4f, 1.0f, 1.0f);
@@ -13,12 +13,17 @@ namespace {
 
 namespace BeatLeader {
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void HeaderButtonComponent::OnClick() {
         auto* button = reinterpret_cast<HeaderButton*>(nativeComponent);
         if (button) {
             button->InvokeClick();
         }
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     void HeaderButton::OnInitialize() {
         LocalComponent()->_imageComponent->set_material(BundleLoader::bundle->UIAdditiveGlowMaterial);

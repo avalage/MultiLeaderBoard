@@ -28,7 +28,7 @@
 using namespace BSML;
 using namespace UnityEngine;
 
-DEFINE_TYPE(BeatLeader, SmoothHoverController);
+DEFINE_TYPE(MultiLeaderboard, SmoothHoverController);
 
 void BeatLeader::SmoothHoverController::ctor() {
     INVOKE_CTOR();

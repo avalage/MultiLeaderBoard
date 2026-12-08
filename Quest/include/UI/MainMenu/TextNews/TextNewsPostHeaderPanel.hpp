@@ -5,7 +5,9 @@
 #include "TMPro/TextMeshProUGUI.hpp"
 #include <string_view>
 
-DECLARE_CLASS_CUSTOM(BeatLeader, TextNewsPostHeaderPanelComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class TextNewsPostHeaderPanelComponent; }
+namespace BeatLeader { using TextNewsPostHeaderPanelComponent = ::MultiLeaderboard::TextNewsPostHeaderPanelComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, TextNewsPostHeaderPanelComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _nameText);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _dateText);
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, _avatarImage);
@@ -22,4 +24,4 @@ public:
     StringW GetContent() override;
 };
 
-} 
+}

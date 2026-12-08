@@ -17,7 +17,7 @@
 using namespace UnityEngine;
 using namespace GlobalNamespace;
 
-DEFINE_TYPE(BeatLeader, MapDownloadDialogComponent);
+DEFINE_TYPE(MultiLeaderboard, MapDownloadDialogComponent);
 
 namespace BeatLeader {
 

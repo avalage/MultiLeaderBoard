@@ -5,7 +5,7 @@
 
 #include "main.hpp"
 
-DEFINE_TYPE(BeatLeader, AccuracyGraphLine);
+DEFINE_TYPE(MultiLeaderboard, AccuracyGraphLine);
 
 static BeatLeader::GraphMeshHelper graphMeshHelper = BeatLeader::GraphMeshHelper(500, 1, 0.2);
 
@@ -20,7 +20,7 @@ void BeatLeader::AccuracyGraphLine::Setup(ArrayW<UnityEngine::Vector2> points, U
 
 void BeatLeader::AccuracyGraphLine::OnPopulateMesh(UnityEngine::UI::VertexHelper* vh) {
     auto screenRect = UnityEngine::RectTransformUtility::PixelAdjustRect(this->get_rectTransform(), this->get_canvas());
-    auto screenViewTransform = ScreenViewTransform(screenRect, this->viewRect);
+    auto screenViewTransform = BeatLeader::ScreenViewTransform(screenRect, this->viewRect);
 
     graphMeshHelper.PopulateMesh(vh, screenViewTransform, this->canvasRadius);
 }

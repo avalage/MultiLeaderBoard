@@ -7,11 +7,12 @@
 #include "UI/MainMenu/OtherNews/MapNewsPanel.hpp"
 #include "UI/MainMenu/OtherNews/EventNewsPanel.hpp"
 
-DEFINE_TYPE(BeatLeader, BeatLeaderNewsViewController);
+DEFINE_TYPE(MultiLeaderboard, BeatLeaderNewsViewController);
 
 using namespace UnityEngine;
 
-namespace BeatLeader {
+namespace MultiLeaderboard {
+using namespace BeatLeader;
 
     Vector2 BeatLeaderNewsViewController::GetTargetScreenSize() {
         return Vector2(286.0f, 80.0f);

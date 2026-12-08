@@ -14,7 +14,9 @@
 #include <optional>
 #include <string>
 
-DECLARE_CLASS_CUSTOM(BeatLeader, MapStatusComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class MapStatusComponent; }
+namespace BeatLeader { using MapStatusComponent = ::MultiLeaderboard::MapStatusComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, MapStatusComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, background);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, statusText);
 };

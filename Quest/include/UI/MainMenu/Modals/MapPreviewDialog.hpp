@@ -11,7 +11,9 @@
 #include "Models/TrendingMapData.hpp"
 #include "UI/Abstract/AbstractReeModal.hpp"
 
-DECLARE_CLASS_CUSTOM(BeatLeader, MapPreviewDialogComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class MapPreviewDialogComponent; }
+namespace BeatLeader { using MapPreviewDialogComponent = ::MultiLeaderboard::MapPreviewDialogComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, MapPreviewDialogComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(UnityEngine::GameObject*, _loadingContainer);
     DECLARE_INSTANCE_FIELD(UnityEngine::GameObject*, _finishedContainer);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _finishedText);
@@ -55,4 +57,4 @@ public:
     static void OpenMap(GlobalNamespace::BeatmapLevel* map);
 };
 
-} 
+}

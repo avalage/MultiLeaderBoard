@@ -7,7 +7,9 @@
 
 #define GET_FIND_METHOD(mPtr) il2cpp_utils::il2cpp_type_check::MetadataGetter<mPtr>::methodInfo()
 
-DECLARE_CLASS_CODEGEN(BeatLeader, LogoAnimation, UnityEngine::MonoBehaviour) {
+namespace MultiLeaderboard { class LogoAnimation; }
+namespace BeatLeader { using LogoAnimation = ::MultiLeaderboard::LogoAnimation; }
+DECLARE_CLASS_CODEGEN(MultiLeaderboard, LogoAnimation, UnityEngine::MonoBehaviour) {
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, imageView);
     DECLARE_INSTANCE_FIELD(UnityEngine::Material*, materialInstance);
     DECLARE_INSTANCE_FIELD(bool, glowing);

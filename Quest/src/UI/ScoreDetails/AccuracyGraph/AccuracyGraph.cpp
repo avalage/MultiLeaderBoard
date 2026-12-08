@@ -26,7 +26,7 @@
 
 #include<algorithm>
 
-DEFINE_TYPE(BeatLeader, AccuracyGraph);
+DEFINE_TYPE(MultiLeaderboard, AccuracyGraph);
 
 using namespace BeatLeader;
 
@@ -55,7 +55,7 @@ void BeatLeader::AccuracyGraph::Construct(
 
     graphLineObject->set_material(BundleLoader::bundle->accuracyGraphLine);
     
-    underlineText = QuestUI::CreateText(backgroundImage->get_transform(), "", UnityEngine::Vector2(2, -18));
+    underlineText = ::QuestUI::CreateText(backgroundImage->get_transform(), "", UnityEngine::Vector2(2, -18));
 
     auto vrpointers = UnityEngine::Resources::FindObjectsOfTypeAll<VRUIControls::VRPointer *>();
     if (vrpointers.size() != 0) {

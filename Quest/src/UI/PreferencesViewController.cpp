@@ -37,7 +37,7 @@
 using namespace BSML;
 using namespace std;
 
-DEFINE_TYPE(BeatLeader, PreferencesViewController);
+DEFINE_TYPE(MultiLeaderboard, PreferencesViewController);
 
 namespace {
     enum class PreferencesTab {
@@ -533,7 +533,7 @@ void BeatLeader::PreferencesViewController::DidActivate(bool firstActivation, bo
         tabNames[0] = u"Account";
         tabNames[1] = u"General";
         tabNames[2] = u"Replays";
-        tabSelector = QuestUI::CreateTextSegmentedControl(
+        tabSelector = ::QuestUI::CreateTextSegmentedControl(
             tabSelectorContainerTransform,
             {0.0f, 0.0f},
             {TabSelectorWidth, TabSelectorHeight},

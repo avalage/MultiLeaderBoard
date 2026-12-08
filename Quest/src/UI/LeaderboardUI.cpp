@@ -558,12 +558,6 @@ namespace LeaderboardUI {
         if (go->GetComponent<HMUI::ModalView*>() != nullptr) return true;
         if (go->GetComponent<BeatLeader::ReeComponent*>() != nullptr) return true;
 
-        std::string n = static_cast<std::string>(t->get_name());
-        if (n.rfind("BeatLeader", 0) == 0 ||
-            n.rfind("MapDifficultyPanel", 0) == 0 ||
-            n.rfind("ReeUIComponent", 0) == 0) {
-            return true;
-        }
         return false;
     }
 
@@ -612,6 +606,25 @@ namespace LeaderboardUI {
         }
         if (ssLoadingIndicator && showBeatLeader) {
             ssLoadingIndicator->SetActive(false);
+        }
+
+        // If stock BeatLeader (libbl.so) is installed alongside MultiLeaderboard, hide stock BeatLeader's duplicate toggle/header widgets
+        if (IsStockBeatLeaderPresent() && plvc) {
+            if (auto header = plvc->get_transform()->Find("HeaderPanel")) {
+                int childCount = header->get_childCount();
+                for (int i = 0; i < childCount; i++) {
+                    auto child = header->GetChild(i);
+                    if (!child || !child->get_gameObject()) continue;
+                    std::string cn = static_cast<std::string>(child->get_name());
+                    if (cn == "BG" || cn == "Text") continue;
+                    if (showBeatLeaderButton && isSameOrRelated(child.ptr(), showBeatLeaderButton->get_transform().ptr())) continue;
+                    if (showBeatleaderText && isSameOrRelated(child.ptr(), showBeatleaderText->get_transform().ptr())) continue;
+                    if (parentScreen && isSameOrRelated(child.ptr(), parentScreen->get_transform().ptr())) continue;
+                    if (child->get_gameObject()->get_activeSelf()) {
+                        child->get_gameObject()->SetActive(false);
+                    }
+                }
+            }
         }
     }
 

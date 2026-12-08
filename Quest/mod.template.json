@@ -1,7 +1,7 @@
 {
   "_QPVersion": "0.1.1",
   "id": "${mod_id}",
-  "name": "BeatLeader",
+  "name": "MultiLeaderboard",
   "version": "${version}",
   "author": "NSGolova",
   "modloader": "Scotland2",

@@ -8,7 +8,9 @@
 
 #include <string>
 
-DECLARE_CLASS_CUSTOM(BeatLeader, MapTypePanelComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class MapTypePanelComponent; }
+namespace BeatLeader { using MapTypePanelComponent = ::MultiLeaderboard::MapTypePanelComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, MapTypePanelComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, background);
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, icon);
     DECLARE_INSTANCE_FIELD(HMUI::HoverHint*, _hoverHint);

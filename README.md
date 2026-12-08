@@ -20,7 +20,7 @@ Now you can have **BeatLeader**, **ScoreSaber**, and **AccSaber Reloaded** combi
 
 ### Quest Native (`1.40.8_7379`, Scotland2)
 - Download `MultiLeaderboard-Quest-1.40.8.qmod` from [Releases](https://github.com/avalage/MultiLeaderBoard/releases).
-- Install it via **ModsBeforeFriday (MBF)**, **Encore**, or **QuestPatcher** (replaces stock `BeatLeader` `libbl.so`).
+- Install it via **ModsBeforeFriday (MBF)**, **Encore**, or **QuestPatcher** (standalone `libmultileaderboard.so` — installs alongside stock `BeatLeader`, delegating score uploads to official `BeatLeader` when installed).
 - Make sure all required [Quest Native dependencies](#dependencies) are installed.
 
 If you have any suggestions or bug reports, you can leave them in my DMs on Discord: `avalage`.
@@ -57,6 +57,7 @@ Most PC dependencies are available in [BSManager](https://github.com/Zagrios/bs-
 - **[SongCore](https://github.com/raineaeternal/Quest-SongCore)** (`^1.1.24`)
 - **[PlaylistCore](https://github.com/Metalit/PlaylistCore)** (`^1.5.5`)
 - **[MetaCore](https://github.com/Metalit/MetaCore)** (`^1.4.0`)
+- **BeatLeader Quest** *(optional, recommended — when installed, official BeatLeader handles replay recording & score submission)*
 - **ScoreSaber Quest** *(optional, required to submit ScoreSaber scores)*
 
 *(All Quest dependencies are declared in `mod.json` inside `MultiLeaderboard-Quest-1.40.8.qmod` with `downloadIfMissing` links.)*

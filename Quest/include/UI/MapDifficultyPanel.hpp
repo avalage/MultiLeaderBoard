@@ -7,7 +7,9 @@
 #include "UnityEngine/RectTransform.hpp"
 #include "UnityEngine/Vector3.hpp"
 
-DECLARE_CLASS_CUSTOM(BeatLeader, MapDifficultyPanelComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class MapDifficultyPanelComponent; }
+namespace BeatLeader { using MapDifficultyPanelComponent = ::MultiLeaderboard::MapDifficultyPanelComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, MapDifficultyPanelComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(UnityEngine::RectTransform*, root);
     DECLARE_INSTANCE_FIELD(BeatLeader::SkillTriangleComponent*, _skillTriangle);
 

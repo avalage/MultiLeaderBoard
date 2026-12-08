@@ -11,7 +11,7 @@
 #include "bsml/shared/BSML/Components/Backgroundable.hpp"
 
 namespace BeatLeader::UI::BSML_Addons {
-    static BSML::BSMLNodeParser<BetterImageTag> carouselTagParser({"better-image", "better-img", "custom-image", "custom-img"});
+    static BSML::BSMLNodeParser<BetterImageTag> carouselTagParser({"mlb-better-image", "mlb-better-img"});
 
     UnityEngine::GameObject* BetterImageTag::CreateObject(UnityEngine::Transform* parent) const {
         auto* gameObject = UnityEngine::GameObject::New_ctor("BeatLeaderBetterImage");

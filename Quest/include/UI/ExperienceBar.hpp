@@ -11,7 +11,9 @@
 #include "main.hpp"
 #include <functional>
 
-DECLARE_CLASS_CUSTOM(BeatLeader, ExperienceBarComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class ExperienceBarComponent; }
+namespace BeatLeader { using ExperienceBarComponent = ::MultiLeaderboard::ExperienceBarComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, ExperienceBarComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(BSML::ClickableImage*, _experienceBar);
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, _darkGoldProgressFill);
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, _darkGoldSessionFill);
@@ -82,4 +84,4 @@ private:
     void SetMaterial();
 };
 
-}  // namespace BeatLeader 
+}  // namespace BeatLeader

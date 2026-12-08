@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-DEFINE_TYPE(BeatLeader, MapStatusComponent);
+DEFINE_TYPE(MultiLeaderboard, MapStatusComponent);
 
 namespace BeatLeader {
 

@@ -6,7 +6,9 @@
 #include "Models/PlatformEvent.hpp"
 #include "UI/Abstract/AbstractReeModal.hpp"
 
-DECLARE_CLASS_CUSTOM(BeatLeader, EventDetailsDialogComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class EventDetailsDialogComponent; }
+namespace BeatLeader { using EventDetailsDialogComponent = ::MultiLeaderboard::EventDetailsDialogComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, EventDetailsDialogComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(UnityEngine::GameObject*, _loadingContainer);
     DECLARE_INSTANCE_FIELD(UnityEngine::GameObject*, _eventContainer);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _eventDescription);
@@ -35,4 +37,4 @@ public:
     StringW GetContent() override;
 };
 
-} 
+}

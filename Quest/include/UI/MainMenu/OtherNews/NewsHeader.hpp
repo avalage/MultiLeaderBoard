@@ -6,7 +6,9 @@
 #include "TMPro/TextMeshProUGUI.hpp"
 #include "UI/ReeUIComponentV2.hpp"
 
-DECLARE_CLASS_CUSTOM(BeatLeader, NewsHeaderComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class NewsHeaderComponent; }
+namespace BeatLeader { using NewsHeaderComponent = ::MultiLeaderboard::NewsHeaderComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, NewsHeaderComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, _image);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _text);
 

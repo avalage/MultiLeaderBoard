@@ -39,7 +39,9 @@ using namespace std;
 
 #define GET_FIND_METHOD(mPtr) il2cpp_utils::il2cpp_type_check::MetadataGetter<mPtr>::methodInfo()
 
-DECLARE_CLASS_CODEGEN(BeatLeader, AccuracyGraph, UnityEngine::EventSystems::UIBehaviour) {
+namespace MultiLeaderboard { class AccuracyGraph; }
+namespace BeatLeader { using AccuracyGraph = ::MultiLeaderboard::AccuracyGraph; }
+DECLARE_CLASS_CODEGEN(MultiLeaderboard, AccuracyGraph, UnityEngine::EventSystems::UIBehaviour) {
     DECLARE_INSTANCE_FIELD(AccuracyGraphLine*, graphLine);
     DECLARE_INSTANCE_FIELD(UnityEngine::Material*, backgroundMaterial);
     DECLARE_INSTANCE_FIELD(HMUI::ModalView*, modal);

@@ -17,7 +17,7 @@
 using namespace UnityEngine;
 using namespace GlobalNamespace;
 
-DEFINE_TYPE(BeatLeader, EventDetailsDialogComponent);
+DEFINE_TYPE(MultiLeaderboard, EventDetailsDialogComponent);
 
 namespace BeatLeader {
 

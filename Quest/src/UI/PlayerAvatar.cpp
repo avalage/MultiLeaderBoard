@@ -29,7 +29,7 @@ static int HueShiftPropertyId;
 static int SaturationPropertyId;
 static int ScalePropertyId;
 
-DEFINE_TYPE(BeatLeader, PlayerAvatar);
+DEFINE_TYPE(MultiLeaderboard, PlayerAvatar);
 
 void BeatLeader::PlayerAvatar::Init(HMUI::ImageView* imageView) {
     this->imageView = imageView;
@@ -40,6 +40,15 @@ void BeatLeader::PlayerAvatar::Init(HMUI::ImageView* imageView) {
     HueShiftPropertyId = UnityEngine::Shader::PropertyToID("_HueShift");
     SaturationPropertyId = UnityEngine::Shader::PropertyToID("_Saturation");
     ScalePropertyId = UnityEngine::Shader::PropertyToID("_Scale");
+}
+
+static uint64_t HashAvatarUrl(const std::string& s) {
+    uint64_t h = 14695981039346656037ULL;
+    for (unsigned char c : s) {
+        h ^= c;
+        h *= 1099511628211ULL;
+    }
+    return h ? h : 1ULL;
 }
 
 static void DestroyFramesArray(ArrayW<UnityEngine::Texture2D*> frames) {
@@ -66,7 +75,7 @@ void BeatLeader::PlayerAvatar::ReleaseOwnedTextures() {
     this->animationFrames = nullptr;
     this->animationTimings = nullptr;
     this->ownsFrames = false;
-    this->currentUrl = "";
+    this->currentUrlHash = 0;
 }
 
 void BeatLeader::PlayerAvatar::OnDestroy() {
@@ -108,7 +117,9 @@ void BeatLeader::PlayerAvatar::SetPlayer(
     materialInstance->SetFloat(SaturationPropertyId, saturation);
 
     // Reuse already-decoded textures if this slot is displaying the exact same avatar URL
-    if (url && this->currentUrl && url == this->currentUrl &&
+    std::string urlStr = url ? static_cast<std::string>(url) : "";
+    uint64_t urlHash = urlStr.empty() ? 0ULL : HashAvatarUrl(urlStr);
+    if (urlHash != 0ULL && urlHash == this->currentUrlHash &&
         this->animationFrames && this->animationFrames.size() > 0 && this->animationFrames[0] != nullptr) {
       materialInstance->SetTexture(AvatarTexturePropertyId, this->animationFrames[this->currentFrame % this->animationFrames.size()]);
       materialInstance->SetFloat(FadeValuePropertyId, 1.0f);
@@ -128,8 +139,7 @@ void BeatLeader::PlayerAvatar::SetPlayer(
       }
 
       auto self = this;
-      std::string urlCopy = url ? static_cast<std::string>(url) : "";
-      Sprites::get_AnimatedIcon(url, [self, expectedId, urlCopy](AllFramesResult result) {
+      Sprites::get_AnimatedIcon(url, [self, expectedId, urlHash](AllFramesResult result) {
           if (!self || !self->imageView || !self->materialInstance || self->requestId != expectedId) {
               DestroyFramesArray(result.frames);
               return;
@@ -149,7 +159,7 @@ void BeatLeader::PlayerAvatar::SetPlayer(
                   false).ptr();
           self->ownedSprite = newSprite;
           self->ownsFrames = true;
-          self->currentUrl = urlCopy;
+          self->currentUrlHash = urlHash;
           self->imageView->set_sprite(newSprite);
           self->materialInstance->SetTexture(AvatarTexturePropertyId, result.frames[0]);
           self->animationFrames = result.frames;
@@ -171,7 +181,7 @@ void BeatLeader::PlayerAvatar::SetPlayer(
       animationFrames = frames;
       animationTimings = timings;
       ownsFrames = false;
-      currentUrl = "defaultAvatar";
+      currentUrlHash = urlHash;
       materialInstance->SetTexture(AvatarTexturePropertyId, texture);
       materialInstance->SetFloat(FadeValuePropertyId, 1.0f);
       play = false;

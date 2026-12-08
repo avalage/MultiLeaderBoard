@@ -17,8 +17,8 @@
 #include <string>
 #include <string_view>
 
-DEFINE_TYPE(BeatLeader, CaptorClanTagComponent);
-DEFINE_TYPE(BeatLeader, CaptorClanComponent);
+DEFINE_TYPE(MultiLeaderboard, CaptorClanTagComponent);
+DEFINE_TYPE(MultiLeaderboard, CaptorClanComponent);
 
 namespace {
     constexpr float DefaultScale = 1.05f;
@@ -75,9 +75,14 @@ namespace {
 
 namespace BeatLeader {
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void CaptorClanComponent::Awake() {
         _captorClanTag = CaptorClanTag::Instantiate<CaptorClanTag>(get_transform())->LocalComponent();
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     void CaptorClanTag::OnInitialize() {
         LocalComponent()->_backgroundImage->set_material(BundleLoader::bundle->clanTagBackgroundMaterial);

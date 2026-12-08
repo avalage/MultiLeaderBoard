@@ -140,7 +140,15 @@ namespace WebUtils {
     string getCookieFile() {
         string directory = getDataDir(modInfo) + "cookies/";
         std::filesystem::create_directories(directory);
-        return directory + "cookies.txt";
+        string ownCookie = directory + "cookies.txt";
+        std::error_code ec;
+        if (!std::filesystem::exists(ownCookie, ec)) {
+            const string stockCookie = "/sdcard/ModData/com.beatgames.beatsaber/Mods/bl/cookies/cookies.txt";
+            if (std::filesystem::exists(stockCookie, ec)) {
+                std::filesystem::copy_file(stockCookie, ownCookie, std::filesystem::copy_options::skip_existing, ec);
+            }
+        }
+        return ownCookie;
     }
 
     long Get(string url, string& val) {

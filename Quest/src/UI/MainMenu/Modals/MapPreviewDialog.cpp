@@ -28,7 +28,7 @@
 using namespace UnityEngine;
 using namespace GlobalNamespace;
 
-DEFINE_TYPE(BeatLeader, MapPreviewDialogComponent);
+DEFINE_TYPE(MultiLeaderboard, MapPreviewDialogComponent);
 
 namespace BeatLeader {
     void MapPreviewDialog::OnContextChanged() {

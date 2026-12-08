@@ -7,7 +7,9 @@
 #include "Models/MapDetail.hpp"
 #include "UI/Abstract/AbstractReeModal.hpp"
 
-DECLARE_CLASS_CUSTOM(BeatLeader, MapDownloadDialogComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class MapDownloadDialogComponent; }
+namespace BeatLeader { using MapDownloadDialogComponent = ::MultiLeaderboard::MapDownloadDialogComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, MapDownloadDialogComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(UnityEngine::GameObject*, _loadingContainer);
     DECLARE_INSTANCE_FIELD(UnityEngine::GameObject*, _finishedContainer);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _finishedText);
@@ -42,4 +44,4 @@ public:
     static void OpenMap(GlobalNamespace::BeatmapLevel* map);
 };
 
-} 
+}

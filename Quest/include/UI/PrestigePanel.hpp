@@ -7,7 +7,9 @@
 #include "UnityEngine/UI/Button.hpp"
 #include "GlobalNamespace/FireworksController.hpp"
 
-DECLARE_CLASS_CUSTOM(BeatLeader, PrestigePanelComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class PrestigePanelComponent; }
+namespace BeatLeader { using PrestigePanelComponent = ::MultiLeaderboard::PrestigePanelComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, PrestigePanelComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _PrimaryText);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _SecondaryText);
     DECLARE_INSTANCE_FIELD(UnityEngine::UI::Button*, _PrestigeYesButton);

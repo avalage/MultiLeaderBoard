@@ -7,7 +7,9 @@
 #include <functional>
 #include <utility>
 
-DECLARE_CLASS_CUSTOM(BeatLeader, HeaderButtonComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class HeaderButtonComponent; }
+namespace BeatLeader { using HeaderButtonComponent = ::MultiLeaderboard::HeaderButtonComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, HeaderButtonComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(BSML::ClickableImage*, _imageComponent);
 
     DECLARE_INSTANCE_METHOD(void, OnClick);

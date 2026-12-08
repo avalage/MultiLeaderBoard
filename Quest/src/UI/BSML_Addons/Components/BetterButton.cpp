@@ -1,9 +1,9 @@
 #include "UI/BSML_Addons/Components/BetterButton.hpp"
 #include "UnityEngine/UI/Navigation.hpp"
 
-DEFINE_TYPE(BeatLeader::UI::BSML_Addons, BetterButton);
+DEFINE_TYPE(MultiLeaderboard::UI::BSML_Addons, BetterButton);
 
-namespace BeatLeader::UI::BSML_Addons {
+namespace MultiLeaderboard::UI::BSML_Addons {
     void BetterButton::ctor() {
         INVOKE_CTOR();
     }

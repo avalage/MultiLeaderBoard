@@ -6,7 +6,9 @@
 #include "Models/NewsPost.hpp"
 #include "UI/MainMenu/TextNews/TextNewsPostHeaderPanel.hpp"
 
-DECLARE_CLASS_CUSTOM(BeatLeader, TextNewsPostPanelComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class TextNewsPostPanelComponent; }
+namespace BeatLeader { using TextNewsPostPanelComponent = ::MultiLeaderboard::TextNewsPostPanelComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, TextNewsPostPanelComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _bodyText);
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, _image);
     DECLARE_INSTANCE_FIELD(TextNewsPostHeaderPanelComponent*, header);
@@ -25,4 +27,4 @@ public:
     void SetupData(NewsPost post);
 };
 
-}  // namespace BeatLeader 
+}  // namespace BeatLeader

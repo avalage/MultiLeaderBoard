@@ -13,8 +13,10 @@ using namespace std;
 
 #define GET_FIND_METHOD(mPtr) il2cpp_utils::il2cpp_type_check::MetadataGetter<mPtr>::methodInfo()
 
+namespace MultiLeaderboard { class SmoothHoverController; }
+namespace BeatLeader { using SmoothHoverController = ::MultiLeaderboard::SmoothHoverController; }
 DECLARE_CLASS_CODEGEN_INTERFACES(
-        BeatLeader, 
+        MultiLeaderboard, 
         SmoothHoverController, 
         UnityEngine::MonoBehaviour, 
         UnityEngine::EventSystems::IPointerEnterHandler*, 

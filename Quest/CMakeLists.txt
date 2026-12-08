@@ -5,7 +5,7 @@ include(qpm_defines.cmake)
 set(ANDROID_PLATFORM 29)
 
 # override mod id
-set(MOD_ID "bl")
+set(MOD_ID "multileaderboard")
 
 # Enable link time optimization
 # In my experience, this can be highly unstable but it nets a huge size optimization and likely performance

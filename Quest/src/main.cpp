@@ -170,6 +170,56 @@ MAKE_HOOK_MATCH(SceneManager_Internal_ActiveSceneChanged, &UnityEngine::SceneMan
 #include "UnityEngine/Resources.hpp"
 #include "UnityEngine/Color.hpp"
 #include "include/Assets/BundleLoader.hpp"
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
+static bool g_stockBeatLeaderChecked = false;
+static bool g_stockBeatLeaderPresent = false;
+
+bool IsStockBeatLeaderPresent() {
+    if (!g_stockBeatLeaderChecked) {
+        g_stockBeatLeaderChecked = true;
+        std::error_code ec;
+        g_stockBeatLeaderPresent =
+            std::filesystem::exists("/sdcard/ModData/com.beatgames.beatsaber/Modloader/mods/libbl.so", ec) ||
+            std::filesystem::exists("/sdcard/ModData/com.beatgames.beatsaber/Modloader/early_mods/libbl.so", ec);
+        BeatLeaderLogger.info("[Coexist] Stock BeatLeader (libbl.so) detected: {}", g_stockBeatLeaderPresent);
+    }
+    return g_stockBeatLeaderPresent;
+}
+
+static void DisableStockBeatLeaderLeaderboardUI() {
+    if (!IsStockBeatLeaderPresent()) return;
+    const std::string cfgPath = "/sdcard/ModData/com.beatgames.beatsaber/Configs/bl.json";
+    std::error_code ec;
+    if (!std::filesystem::exists(cfgPath, ec)) return;
+    std::ifstream in(cfgPath);
+    if (!in.is_open()) return;
+    std::stringstream ss;
+    ss << in.rdbuf();
+    in.close();
+    std::string content = ss.str();
+    const std::string targetTrue = "\"Show BeatLeader\":true";
+    const std::string targetTrueSpace = "\"Show BeatLeader\": true";
+    bool changed = false;
+    auto pos = content.find(targetTrue);
+    if (pos != std::string::npos) {
+        content.replace(pos, targetTrue.size(), "\"Show BeatLeader\":false");
+        changed = true;
+    } else if ((pos = content.find(targetTrueSpace)) != std::string::npos) {
+        content.replace(pos, targetTrueSpace.size(), "\"Show BeatLeader\": false");
+        changed = true;
+    }
+    if (changed) {
+        std::ofstream out(cfgPath, std::ios::trunc);
+        if (out.is_open()) {
+            out << content;
+            out.close();
+            BeatLeaderLogger.info("[Coexist] Set stock BeatLeader bl.json 'Show BeatLeader' = false (stock handles score upload, MultiLeaderboard handles UI)");
+        }
+    }
+}
 
 static UnityEngine::Shader* GetCleanSpriteShader() {
     if (BundleLoader::bundle && BundleLoader::bundle->TMP_SpriteCurved) {
@@ -307,12 +357,14 @@ MAKE_HOOK_MATCH(MainFlowCoordinator_DidActivate, &GlobalNamespace::MainFlowCoord
 
     FixAllUnicodeSpriteAssets();
 
-    if (!newsViewController) {
-        newsViewController = BSML::Helpers::CreateViewController<BeatLeader::BeatLeaderNewsViewController*>();
-    }
-    
-    if (getModConfig().NoticeboardEnabled.GetValue()) {
-        self->_providedRightScreenViewController = newsViewController;
+    if (!IsStockBeatLeaderPresent()) {
+        if (!newsViewController) {
+            newsViewController = BSML::Helpers::CreateViewController<BeatLeader::BeatLeaderNewsViewController*>();
+        }
+        
+        if (getModConfig().NoticeboardEnabled.GetValue()) {
+            self->_providedRightScreenViewController = newsViewController;
+        }
     }
 }
 
@@ -324,10 +376,12 @@ MAKE_HOOK_MATCH(MainFlowCoordinator_TopViewControllerWillChange, &GlobalNamespac
     mainCoordinator = self;
     changingToMain = newViewController == self->_mainMenuViewController.ptr();
 
-    if ((changingToMain && !getModConfig().NoticeboardEnabled.GetValue()) || (!changingToMain && newsViewController && self->_rightScreenViewController == newsViewController)) {
-        self->SetRightScreenViewController(nullptr, animationType);
-    } else if (changingToMain && getModConfig().NoticeboardEnabled.GetValue() && newsViewController) {
-        self->SetRightScreenViewController(newsViewController, animationType);
+    if (!IsStockBeatLeaderPresent()) {
+        if ((changingToMain && !getModConfig().NoticeboardEnabled.GetValue()) || (!changingToMain && newsViewController && self->_rightScreenViewController == newsViewController)) {
+            self->SetRightScreenViewController(nullptr, animationType);
+        } else if (changingToMain && getModConfig().NoticeboardEnabled.GetValue() && newsViewController) {
+            self->SetRightScreenViewController(newsViewController, animationType);
+        }
     }
     FixAllUnicodeSpriteAssets();
 }
@@ -352,7 +406,9 @@ MOD_EXPORT "C" void late_load() {
     FileManager::EnsureReplaysFolderExists();
 
     BSML::Init();
-    BSML::Register::RegisterSettingsMenu<BeatLeader::PreferencesViewController*>("BeatLeader");
+    BSML::Register::RegisterSettingsMenu<BeatLeader::PreferencesViewController*>("MultiLeaderboard");
+
+    DisableStockBeatLeaderLeaderboardUI();
 
     BeatLeader::EventManagement::RegisterAllEvents();
     BeatLeader::PrestigeLevelIconsManagerNS::Instance.Init();
@@ -362,8 +418,10 @@ MOD_EXPORT "C" void late_load() {
         ReplayManager::RetryPosting(replayPostCallback);
     };
 
-    ModifiersUI::setup();
-    ResultsView::setup();
+    if (!IsStockBeatLeaderPresent()) {
+        ModifiersUI::setup();
+        ResultsView::setup();
+    }
 
     PlayerController::playerChanged.emplace_back([](optional<Player> const& updated) {
         // if (synchronizer == nullopt) {
@@ -375,15 +433,19 @@ MOD_EXPORT "C" void late_load() {
         INSTALL_HOOK(BeatLeaderLogger, ModalView_Show);
     });
 
-    PlaylistSynchronizer::SyncPlaylist();
+    if (!IsStockBeatLeaderPresent()) {
+        PlaylistSynchronizer::SyncPlaylist();
 
-    ReplayRecorder::StartRecording(
-        []() {
-            LeaderboardUI::hidePopups();
-        },
-        [](Replay const& replay, PlayEndData status, bool skipUpload) {
-            ReplayManager::ProcessReplay(replay, status, skipUpload, replayPostCallback); 
-        });
+        ReplayRecorder::StartRecording(
+            []() {
+                LeaderboardUI::hidePopups();
+            },
+            [](Replay const& replay, PlayEndData status, bool skipUpload) {
+                ReplayManager::ProcessReplay(replay, status, skipUpload, replayPostCallback); 
+            });
+    } else {
+        BeatLeaderLogger.info("[Coexist] Delegating replay recording, score upload, and ResultsView to stock BeatLeader (libbl.so)");
+    }
     
     BeatLeaderLogger.info("Installing main hooks...");
     

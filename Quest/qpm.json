@@ -4,12 +4,12 @@
   "sharedDir": "shared",
   "dependenciesDir": "extern",
   "info": {
-    "name": "BeatLeader",
-    "id": "BeatLeader",
+    "name": "MultiLeaderboard",
+    "id": "MultiLeaderboard",
     "version": "0.9.0",
     "url": null,
     "additionalData": {
-      "overrideSoName": "libbl.so"
+      "overrideSoName": "libmultileaderboard.so"
     }
   },
   "workspace": {
@@ -45,7 +45,7 @@
       "./extern/libs"
     ],
     "qmodIncludeFiles": [],
-    "qmodOutput": "./BeatLeader.qmod"
+    "qmodOutput": "./MultiLeaderboard.qmod"
   },
   "dependencies": [
     {

@@ -4,10 +4,13 @@
 #include "include/UI/DarkGoldTheme.hpp"
 #include "include/Utils/ModConfig.hpp"
 
-DEFINE_TYPE(BeatLeader, LeaderboardInfoPanelComponent);
+DEFINE_TYPE(MultiLeaderboard, LeaderboardInfoPanelComponent);
 
 namespace BeatLeader {
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void LeaderboardInfoPanelComponent::Awake() {
         _homeButton = HeaderButton::Instantiate<HeaderButton>(get_transform())->LocalComponent();
         _websiteButton = HeaderButton::Instantiate<HeaderButton>(get_transform())->LocalComponent();
@@ -19,6 +22,8 @@ namespace BeatLeader {
         _mapTypePanel2 = MapTypePanel::Instantiate<MapTypePanel>(get_transform())->LocalComponent();
         _captorClan = CaptorClanView::Instantiate<CaptorClanView>(get_transform())->LocalComponent();
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     void LeaderboardInfoPanel::OnInitialize() {
         ApplyButtonSetup();

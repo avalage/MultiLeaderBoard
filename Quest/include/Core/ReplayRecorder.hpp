@@ -96,7 +96,9 @@ namespace ReplayRecorder {
     static bool recording;
 }
 
-DECLARE_CLASS_CODEGEN_INTERFACES(BeatLeader, ReplayRecorderTicker, UnityEngine::MonoBehaviour, Zenject::ILateTickable*) {
+namespace MultiLeaderboard { class ReplayRecorderTicker; }
+namespace BeatLeader { using ReplayRecorderTicker = ::MultiLeaderboard::ReplayRecorderTicker; }
+DECLARE_CLASS_CODEGEN_INTERFACES(MultiLeaderboard, ReplayRecorderTicker, UnityEngine::MonoBehaviour, Zenject::ILateTickable*) {
     private:
       GlobalNamespace::PlayerTransforms *playerTransforms;
       GlobalNamespace::SaberManager *saberManager;

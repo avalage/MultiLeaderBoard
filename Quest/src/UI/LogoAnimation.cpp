@@ -29,7 +29,7 @@
 using namespace BSML;
 using namespace std;
 
-DEFINE_TYPE(BeatLeader, LogoAnimation);
+DEFINE_TYPE(MultiLeaderboard, LogoAnimation);
 
 static int GlowPropertyId;
 static int DotScalePropertyId;

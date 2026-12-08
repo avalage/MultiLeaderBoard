@@ -14,8 +14,10 @@ using namespace std;
 
 #define GET_FIND_METHOD(mPtr) il2cpp_utils::il2cpp_type_check::MetadataGetter<mPtr>::methodInfo()
 
+namespace MultiLeaderboard { class SimpleClickHandler; }
+namespace BeatLeader { using SimpleClickHandler = ::MultiLeaderboard::SimpleClickHandler; }
 DECLARE_CLASS_CODEGEN_INTERFACES(
-    BeatLeader,
+    MultiLeaderboard,
     SimpleClickHandler,
     UnityEngine::EventSystems::UIBehaviour,
     UnityEngine::EventSystems::IPointerDownHandler* ) {

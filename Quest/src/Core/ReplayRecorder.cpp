@@ -100,7 +100,7 @@
 using namespace GlobalNamespace;
 using UnityEngine::Resources;
 
-DEFINE_TYPE(BeatLeader, ReplayRecorderTicker);
+DEFINE_TYPE(MultiLeaderboard, ReplayRecorderTicker);
 
 namespace ReplayRecorder {
 

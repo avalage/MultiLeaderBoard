@@ -25,7 +25,9 @@ DECLARE_FILE(bl_bundle,)
 typedef System::Collections::Generic::Dictionary_2<StringW, Material *> MaterialsDictionary;
 typedef System::Collections::Generic::Dictionary_2<StringW, Sprite *> SpritesDictionary;
 
-DECLARE_CLASS_CODEGEN(BeatLeader, Bundle, MonoBehaviour) {
+namespace MultiLeaderboard { class Bundle; }
+namespace BeatLeader { using Bundle = ::MultiLeaderboard::Bundle; }
+DECLARE_CLASS_CODEGEN(MultiLeaderboard, Bundle, MonoBehaviour) {
 
     DECLARE_INSTANCE_FIELD(MaterialsDictionary*, materials);
     DECLARE_INSTANCE_FIELD(SpritesDictionary*, sprites);

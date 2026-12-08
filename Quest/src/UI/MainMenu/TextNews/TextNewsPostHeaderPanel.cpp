@@ -6,10 +6,13 @@
 #include "Assets/BundleLoader.hpp"
 #include "Assets/Sprites.hpp"
 
-DEFINE_TYPE(BeatLeader, TextNewsPostHeaderPanelComponent);
+DEFINE_TYPE(MultiLeaderboard, TextNewsPostHeaderPanelComponent);
 
 namespace BeatLeader {
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void TextNewsPostHeaderPanelComponent::SetupData(StringW avatarUrl, StringW name, int timestamp) {
         _nameText->set_text(name);
         _dateText->set_text(FormatUtils::GetRelativeTimeString(std::to_string(timestamp)));
@@ -22,6 +25,8 @@ namespace BeatLeader {
             });
         }
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     void TextNewsPostHeaderPanel::OnInitialize() {
         LocalComponent()->_avatarImage->set_material(BundleLoader::bundle->roundTexture10Material);
@@ -34,7 +39,7 @@ namespace BeatLeader {
 
     StringW TextNewsPostHeaderPanel::GetContent() {
         return StringW(R"(
-        <better-image id="_image" image-color="#00000080" ppu="10" type="Sliced" pref-height="5" vertical-fit="PreferredSize">
+        <mlb-better-image id="_image" image-color="#00000080" ppu="10" type="Sliced" pref-height="5" vertical-fit="PreferredSize">
             <horizontal spacing="2" pref-height="5">
                 <image anchor-pos-x='5' id="_avatarImage" pref-width="5"/>
                 <vertical flexible-width="1000" horizontal-fit="Unconstrained">
@@ -44,7 +49,7 @@ namespace BeatLeader {
                     <text text="" id="_dateText" font-size="3" font-color="#888888"/>
                 </vertical>
             </horizontal>
-        </better-image>
+        </mlb-better-image>
         )");
     }
 }

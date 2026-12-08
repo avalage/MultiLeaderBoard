@@ -8,13 +8,18 @@
 
 #include <cmath>
 
-DEFINE_TYPE(BeatLeader, MapDifficultyPanelComponent);
+DEFINE_TYPE(MultiLeaderboard, MapDifficultyPanelComponent);
 
 namespace BeatLeader {
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void MapDifficultyPanelComponent::Awake() {
         _skillTriangle = SkillTriangle::Instantiate<SkillTriangle>(get_transform())->LocalComponent();
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     void MapDifficultyPanel::OnInitialize() {
         if (DarkGoldTheme::Enabled() && LocalComponent()->root) {

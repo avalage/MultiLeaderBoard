@@ -6,7 +6,7 @@
 
 #include "bsml/shared/BSML-Lite.hpp"
 
-DEFINE_TYPE(BeatLeader, MapTypePanelComponent);
+DEFINE_TYPE(MultiLeaderboard, MapTypePanelComponent);
 
 namespace {
     constexpr float HeaderBackgroundAlpha = 221.0f / 255.0f;

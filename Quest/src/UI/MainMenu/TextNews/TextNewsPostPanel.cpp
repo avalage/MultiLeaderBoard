@@ -8,12 +8,17 @@
 
 #include "System/String.hpp"
 
-DEFINE_TYPE(BeatLeader, TextNewsPostPanelComponent);
+DEFINE_TYPE(MultiLeaderboard, TextNewsPostPanelComponent);
 
 namespace BeatLeader {
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void TextNewsPostPanelComponent::Awake() {
         header = TextNewsPostHeaderPanel::Instantiate<TextNewsPostHeaderPanel>(get_transform())->LocalComponent();
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     void TextNewsPostPanel::SetupData(NewsPost post) {
         LocalComponent()->_bodyText->set_text(post.body);

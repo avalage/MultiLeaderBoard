@@ -5,7 +5,9 @@
 
 #include "custom-types/shared/macros.hpp"
 
-DECLARE_CLASS_CODEGEN(QuestUI, ExternalComponents, UnityEngine::MonoBehaviour) {
+namespace MultiLeaderboard::QuestUI { class ExternalComponents; }
+namespace QuestUI { using ExternalComponents = ::MultiLeaderboard::QuestUI::ExternalComponents; }
+DECLARE_CLASS_CODEGEN(MultiLeaderboard::QuestUI, ExternalComponents, UnityEngine::MonoBehaviour) {
 
     private:
         std::vector<UnityEngine::Component*> components;

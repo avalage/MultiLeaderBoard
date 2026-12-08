@@ -10,7 +10,9 @@
 #include <vector>
 #include <string>
 
-DECLARE_CLASS_CODEGEN_INTERFACES(QuestUI, CustomTextSegmentedControlData, UnityEngine::MonoBehaviour, HMUI::SegmentedControl::IDataSource*) {
+namespace MultiLeaderboard::QuestUI { class CustomTextSegmentedControlData; }
+namespace QuestUI { using CustomTextSegmentedControlData = ::MultiLeaderboard::QuestUI::CustomTextSegmentedControlData; }
+DECLARE_CLASS_CODEGEN_INTERFACES(MultiLeaderboard::QuestUI, CustomTextSegmentedControlData, UnityEngine::MonoBehaviour, HMUI::SegmentedControl::IDataSource*) {
     DECLARE_INSTANCE_FIELD(HMUI::SegmentedControl*, segmentedControl);
 
     DECLARE_INSTANCE_FIELD(HMUI::SegmentedControlCell*, firstCellPrefab);

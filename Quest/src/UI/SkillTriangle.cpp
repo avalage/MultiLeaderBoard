@@ -11,7 +11,7 @@
 #include <string>
 #include <string_view>
 
-DEFINE_TYPE(BeatLeader, SkillTriangleComponent);
+DEFINE_TYPE(MultiLeaderboard, SkillTriangleComponent);
 
 namespace {
     constexpr float MaxRating = 15.0f;

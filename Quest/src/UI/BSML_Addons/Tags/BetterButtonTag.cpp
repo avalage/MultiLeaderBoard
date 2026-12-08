@@ -10,7 +10,7 @@
 #include "bsml/shared/BSML/Components/Backgroundable.hpp"
 
 namespace BeatLeader::UI::BSML_Addons {
-    static BSML::BSMLNodeParser<BetterButtonTag> betterButtonTagParser({"better-button"});
+    static BSML::BSMLNodeParser<BetterButtonTag> betterButtonTagParser({"mlb-better-button"});
 
     UnityEngine::GameObject* BetterButtonTag::CreateObject(UnityEngine::Transform* parent) const {
         auto* container = UnityEngine::GameObject::New_ctor("BeatLeaderBetterButton");

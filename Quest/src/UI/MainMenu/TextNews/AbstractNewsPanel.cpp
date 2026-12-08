@@ -3,13 +3,18 @@
 
 #include "main.hpp"
 
-DEFINE_TYPE(BeatLeader, AbstractNewsPanelComponent);
+DEFINE_TYPE(MultiLeaderboard, AbstractNewsPanelComponent);
 
 namespace BeatLeader {
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void AbstractNewsPanelComponent::Awake() {
         header = NewsHeader::Instantiate<NewsHeader>(get_transform())->LocalComponent();
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
     bool AbstractNewsPanel::HasHeader() {
         return false;
@@ -51,15 +56,28 @@ namespace BeatLeader {
         LocalComponent()->_skipFrames = 0;
     }
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void AbstractNewsPanelComponent::Update() {
         UpdateScrollbarIfDirty();
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void AbstractNewsPanelComponent::MarkScrollbarDirty() {
         _scrollbarDirty = true;
         _skipFrames = 2;
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void AbstractNewsPanelComponent::UpdateScrollbarIfDirty() {
         if (!_scrollbarDirty) return;
 
@@ -75,7 +93,12 @@ namespace BeatLeader {
             _scrollView->ScrollTo(0.0f, false);
         }
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 
+} // end BeatLeader
+namespace MultiLeaderboard {
+using namespace BeatLeader;
     void AbstractNewsPanelComponent::InitializeScrollView() {
         _scrollView->_pageStepNormalizedSize = 0.5f;
 
@@ -92,6 +115,8 @@ namespace BeatLeader {
         viewport->set_offsetMin(UnityEngine::Vector2(0.0f, 0.0f));
         viewport->set_offsetMax(UnityEngine::Vector2(0.0f, 0.0f));
     }
+} // end MultiLeaderboard
+namespace BeatLeader {
 }
 
 

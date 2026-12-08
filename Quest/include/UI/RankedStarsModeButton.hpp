@@ -7,7 +7,9 @@
 #include <functional>
 #include <string>
 
-DECLARE_CLASS_CUSTOM(BeatLeader, RankedStarsModeButtonComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class RankedStarsModeButtonComponent; }
+namespace BeatLeader { using RankedStarsModeButtonComponent = ::MultiLeaderboard::RankedStarsModeButtonComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, RankedStarsModeButtonComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, background);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, modeText);
 };

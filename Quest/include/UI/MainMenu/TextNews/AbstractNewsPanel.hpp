@@ -9,7 +9,9 @@
 #include "HMUI/ImageView.hpp"
 #include "UI/MainMenu/OtherNews/NewsHeader.hpp"
 
-DECLARE_CLASS_CUSTOM(BeatLeader, AbstractNewsPanelComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class AbstractNewsPanelComponent; }
+namespace BeatLeader { using AbstractNewsPanelComponent = ::MultiLeaderboard::AbstractNewsPanelComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, AbstractNewsPanelComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(HMUI::ScrollView*, _scrollView);
     DECLARE_INSTANCE_FIELD(UnityEngine::RectTransform*, _mainContainer);
     DECLARE_INSTANCE_FIELD(UnityEngine::UI::ScrollRect*, _scrollRect);
@@ -42,4 +44,3 @@ public:
 };
 
 } // namespace BeatLeader
-

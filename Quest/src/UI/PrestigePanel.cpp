@@ -10,7 +10,7 @@
 #include "include/Utils/WebUtils.hpp"
 #include "main.hpp"
 
-DEFINE_TYPE(BeatLeader, PrestigePanelComponent);
+DEFINE_TYPE(MultiLeaderboard, PrestigePanelComponent);
 
 namespace BeatLeader {
     namespace {

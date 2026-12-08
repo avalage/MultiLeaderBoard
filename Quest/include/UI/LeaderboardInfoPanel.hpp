@@ -15,7 +15,9 @@
 #include <optional>
 #include <utility>
 
-DECLARE_CLASS_CUSTOM(BeatLeader, LeaderboardInfoPanelComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class LeaderboardInfoPanelComponent; }
+namespace BeatLeader { using LeaderboardInfoPanelComponent = ::MultiLeaderboard::LeaderboardInfoPanelComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, LeaderboardInfoPanelComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(BeatLeader::HeaderButtonComponent*, _homeButton);
     DECLARE_INSTANCE_FIELD(BeatLeader::HeaderButtonComponent*, _websiteButton);
     DECLARE_INSTANCE_FIELD(BeatLeader::HeaderButtonComponent*, _settingsButton);

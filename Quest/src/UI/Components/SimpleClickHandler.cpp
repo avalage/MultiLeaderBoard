@@ -9,7 +9,7 @@ using namespace UnityEngine::EventSystems;
 using namespace UnityEngine::UI;
 using namespace BSML;
 
-DEFINE_TYPE(BeatLeader, SimpleClickHandler);
+DEFINE_TYPE(MultiLeaderboard, SimpleClickHandler);
 
 void BeatLeader::SimpleClickHandler::ctor() {
     INVOKE_CTOR();

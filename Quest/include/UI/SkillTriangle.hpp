@@ -10,7 +10,9 @@
 #include <string>
 #include <string_view>
 
-DECLARE_CLASS_CUSTOM(BeatLeader, SkillTriangleComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class SkillTriangleComponent; }
+namespace BeatLeader { using SkillTriangleComponent = ::MultiLeaderboard::SkillTriangleComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, SkillTriangleComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, _triangleImage);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _textComponentA);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _textComponentB);

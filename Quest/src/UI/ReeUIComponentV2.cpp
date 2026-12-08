@@ -17,10 +17,11 @@
 using namespace UnityEngine;
 using namespace UnityEngine::SceneManagement;
 
-DEFINE_TYPE(BeatLeader, ContentStateListener);
-DEFINE_TYPE(BeatLeader, ReeComponent);
+DEFINE_TYPE(MultiLeaderboard, ContentStateListener);
+DEFINE_TYPE(MultiLeaderboard, ReeComponent);
 
-namespace BeatLeader {
+namespace MultiLeaderboard {
+using namespace BeatLeader;
 
     void ContentStateListener::OnEnable() {
         if (StateChangedEvent) {

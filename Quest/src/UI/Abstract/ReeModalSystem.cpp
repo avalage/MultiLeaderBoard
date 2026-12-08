@@ -12,7 +12,7 @@
 std::unordered_map<int, BeatLeader::ReeModalSystem*> BeatLeader::ReeModalSystem::activeModals;
 void (*BeatLeader::ReeModalSystem::interruptAllEvent)() = nullptr;
 
-DEFINE_TYPE(BeatLeader, ReeModalSystemComponent);
+DEFINE_TYPE(MultiLeaderboard, ReeModalSystemComponent);
 
 void BeatLeader::ReeModalSystem::Construct(HMUI::Screen* screen) {
     LocalComponent()->_screen = screen;

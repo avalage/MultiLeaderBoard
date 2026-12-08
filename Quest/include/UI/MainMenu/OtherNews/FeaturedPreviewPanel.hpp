@@ -5,7 +5,9 @@
 #include "UnityEngine/UI/Button.hpp"
 #include "UI/ReeUIComponentV2.hpp"
 
-DECLARE_CLASS_CUSTOM(BeatLeader, FeaturedPreviewComponent, BeatLeader::ReeComponent) {
+namespace MultiLeaderboard { class FeaturedPreviewComponent; }
+namespace BeatLeader { using FeaturedPreviewComponent = ::MultiLeaderboard::FeaturedPreviewComponent; }
+DECLARE_CLASS_CUSTOM(MultiLeaderboard, FeaturedPreviewComponent, BeatLeader::ReeComponent) {
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, _background);
     DECLARE_INSTANCE_FIELD(HMUI::ImageView*, _image);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, _topText);
@@ -25,4 +27,4 @@ public:
     StringW GetContent() override;
 };
 
-} 
+}
