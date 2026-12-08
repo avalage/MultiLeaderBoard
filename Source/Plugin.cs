@@ -54,6 +54,7 @@ namespace BeatLeader {
             API.UploadReplayRequest.InitializeCompatibility();
             VRControllerCompatibilityPatches.ApplyRuntimePatches();
             GuildSaberCompatibilityPatches.ApplyRuntimePatches();
+            PPCounterCompatibilityPatches.ApplyRuntimePatches();
             MainMenuAwaiter.MainMenuInitializing += MainMenuInit;
             InteropLoader.Init();
 
