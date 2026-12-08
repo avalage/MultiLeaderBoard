@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using BeatLeader.Utils;
 using BS_Utils.Gameplay;
+using IPA.Utilities.Async;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -30,11 +31,28 @@ namespace BeatLeader.API {
 
         #region Ticket
 
-        public static async Task<string> PlatformTicket() {
-            await GetUserInfo.GetUserAsync();
-            var platformUserModel = Resources.FindObjectsOfTypeAll<PlatformLeaderboardsModel>().Select(l => l._platformUserModel).LastOrDefault(p => p != null);
+        public static Task<string?> PlatformTicket() {
+            // platform APIs are accessible from the main thread only
+            return UnityMainThreadTaskScheduler.Factory.StartNew(PlatformTicketInternal).Unwrap();
+        }
 
-            UserInfo userInfo = await platformUserModel.GetUserInfo(CancellationToken.None);
+        private static async Task<string?> PlatformTicketInternal() {
+            await GetUserInfo.GetUserAsync();
+            var platformUserModel = Resources
+                .FindObjectsOfTypeAll<PlatformLeaderboardsModel>()
+                .Select(l => l._platform)
+                .LastOrDefault(p => p != null);
+
+            if (platformUserModel == null) return null;
+
+            var userInfo = new UserInfo(platformUserModel.key switch {
+                "steam" => UserInfo.Platform.Steam,
+                "oculus" => UserInfo.Platform.Oculus,
+                "oculus-mock" => UserInfo.Platform.Oculus,
+                "mock" => UserInfo.Platform.Test,
+                _ => throw new NotImplementedException(),
+            }, platformUserModel.user.userId.ToString(), platformUserModel.user.displayName);
+
             var tokenProvider = new PlatformAuthenticationTokenProvider(platformUserModel, userInfo);
 
             return Platform switch {

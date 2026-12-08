@@ -1,7 +1,9 @@
 ﻿using BeatLeader.Models;
 using System;
 using System.Linq;
+using System.Reflection;
 using BeatLeader.Utils;
+using HarmonyLib;
 using JetBrains.Annotations;
 using UnityEngine;
 using Zenject;
@@ -80,6 +82,10 @@ namespace BeatLeader.Replayer {
             }
         }
 
+        private static readonly MethodInfo? StandardLevelInitMethod =
+            AccessTools.GetDeclaredMethods(typeof(StandardLevelScenesTransitionSetupDataSO))
+                .FirstOrDefault(m => m.Name == "Init" && m.GetParameters().Length >= 17);
+
         private StandardLevelScenesTransitionSetupDataSO? CreateTransitionData(ReplayLaunchData launchData) {
             var transitionData = _standardLevelScenesTransitionSetupDataSo;
             var playerData = _playerDataModel.playerData;
@@ -98,31 +104,45 @@ namespace BeatLeader.Replayer {
             var practiceSettings = launchData.IsBattleRoyale ? null : replay.ReplayData.PracticeSettings;
             var replayModifiers = replay.ReplayData.GameplayModifiers;
 
-            var level = launchData.BeatmapLevel;
-
             if (transitionData != null) {
-                transitionData.Init(
+                if (StandardLevelInitMethod == null) {
+                    Plugin.Log.Error("[Launcher] Failed to resolve StandardLevelScenesTransitionSetupDataSO.Init");
+                    return null;
+                }
+
+                var parameters = StandardLevelInitMethod.GetParameters();
+                var initArgs = new object?[parameters.Length];
+                var values = new object?[] {
                     "Solo",
                     launchData.BeatmapLevel.Key,
                     launchData.BeatmapLevel.Level,
                     envSettings,
                     playerData.colorSchemesSettings.GetOverrideColorScheme(),
                     playerData.colorSchemesSettings.ShouldOverrideLightshowColors(),
-                    level.Level.GetColorScheme(level.Key.beatmapCharacteristic, level.Key.difficulty),
                     launchData.Settings.IgnoreModifiers ? CreateDisabledModifiers(replayModifiers) : replayModifiers,
                     playerData.playerSpecificSettings.GetPlayerSettingsByReplay(replay),
                     practiceSettings,
                     _environmentsListModel,
                     _audioClipAsyncLoader,
-                    _beatmapDataLoader,
                     _settingsManager,
-                    "Menu",
-                    _beatmapLevelsModel,
+                    new GameplayAdditionalInformation(
+                        backButtonText: "Menu",
+                        useTestNoteCutSoundEffects: false,
+                        startPaused: false),
+                    _beatmapDataLoader,
                     _beatmapLevelsEntitlementModel,
-                    false,
-                    false,
+                    _beatmapLevelsModel,
+                    null,
                     null
-                );
+                };
+
+                for (var i = 0; i < parameters.Length; i++) {
+                    initArgs[i] = i < values.Length
+                        ? values[i]
+                        : (parameters[i].HasDefaultValue ? parameters[i].DefaultValue : null);
+                }
+
+                StandardLevelInitMethod.Invoke(transitionData, initArgs);
             }
 
             return transitionData;

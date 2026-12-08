@@ -222,10 +222,10 @@ namespace BeatLeader.DataManager {
             }
         }
 
-        private void OnScoresRequestStateChanged(IWebRequest<ScoresTableContent> instance, WebRequests.RequestState state, string? failReason) {
-            Plugin.Log.Info($"[LeaderboardRefresh] ScoresRequest state={state}; failReason={failReason ?? "none"}; resultPage={instance.Result?.CurrentPage.ToString() ?? "null"}; resultRows={instance.Result?.MainRowContents.Count.ToString() ?? "null"}; {BuildRefreshDebugString()}");
+        private void OnScoresRequestStateChanged(IWebRequest<ScoresTableContent>? instance, WebRequests.RequestState state, string? failReason) {
+            Plugin.Log.Info($"[LeaderboardRefresh] ScoresRequest state={state}; failReason={failReason ?? "none"}; resultPage={instance?.Result?.CurrentPage.ToString() ?? "null"}; resultRows={instance?.Result?.MainRowContents?.Count.ToString() ?? "null"}; {BuildRefreshDebugString()}");
             if (state is not WebRequests.RequestState.Finished || LeaderboardState.leaderboardType is not LeaderboardType.SongDiffPlayerScores) return;
-            _lastSelectedPage = instance.Result?.CurrentPage ?? 1;
+            _lastSelectedPage = instance?.Result?.CurrentPage ?? 1;
         }
 
         private void OnUserRequestStateChanged(IWebRequest<Player> instance, WebRequests.RequestState state, string? failReason) {
