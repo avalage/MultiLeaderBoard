@@ -34,7 +34,7 @@ If you have any suggestions or bug reports, you can leave them in my DMs on Disc
 - **SongCore** (`^3.15.2`)
 - **BS Utils** (`^1.12.1`)
 - **[LeaderboardCore](https://github.com/rithik-b/LeaderboardCore)** (`^1.7.0`)
-- **[BeatLeader `0.9.34+` (`1.40.8`)](https://github.com/BeatLeader/beatleader-mod/releases)** *(includes `Reactive.BeatSaberSDK ^0.2.0` and handles official BeatLeader score submission)*
+- **[BeatLeader `0.9.34+` (`1.40.8`)](https://github.com/BeatLeader/beatleader-mod/releases)** *(includes `Reactive ^1.0.0` and handles official BeatLeader score submission)*
 - **ScoreSaber** *(optional, required to submit ScoreSaber scores)*
 
 Most PC dependencies are available in [BSManager](https://github.com/Zagrios/bs-manager), [ModAssistant](https://github.com/Assistant/ModAssistant/releases/latest), or on [BeatMods](https://beatmods.com/).
