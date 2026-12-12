@@ -66,28 +66,46 @@ namespace BeatLeader.APIV2 {
                 return;
             }
 
-            var authToken = await PlatformTicket();
-            if (authToken == null) {
-                Plugin.Log.Debug("Login failed! No auth token");
-                return;
-            }
+            for (var attempt = 1; attempt <= 3 && !_signedIn; attempt++) {
+                string? authToken;
+                try {
+                    authToken = await PlatformTicket();
+                } catch (Exception ex) {
+                    Plugin.Log.Warn($"PlatformTicket attempt {attempt}/3 failed: {ex.Message}");
+                    authToken = null;
+                }
 
-            var result = await AuthRequest.Send(authToken, provider!).Join();
+                if (authToken == null) {
+                    Plugin.Log.Debug($"Login attempt {attempt}/3 failed! No auth token");
+                    if (attempt < 3) {
+                        await Task.Delay(1000 * attempt);
+                        continue;
+                    }
+                    return;
+                }
 
-            switch ((int)result.RequestStatusCode) {
-                case 200:
-                    Plugin.Log.Info("Login successful!");
-                    _signedIn = true;
-                    _taskSource.SetResult(true);
-                    break;
-                
-                case BLConstants.MaintenanceStatus:
-                    Plugin.Log.Debug("Login failed! Maintenance");
-                    break;
-                
-                default:
-                    Plugin.Log.Debug($"Login failed! status: {result.RequestStatusCode} error: {result.FailReason}");
-                    break;
+                var result = await AuthRequest.Send(authToken, provider!).Join();
+                var status = (int)result.RequestStatusCode;
+
+                switch (status) {
+                    case 200:
+                        Plugin.Log.Info("Login successful!");
+                        _signedIn = true;
+                        _taskSource.TrySetResult(true);
+                        return;
+                    
+                    case BLConstants.MaintenanceStatus:
+                        Plugin.Log.Debug("Login failed! Maintenance");
+                        return;
+                    
+                    default:
+                        Plugin.Log.Debug($"Login attempt {attempt}/3 failed! status: {result.RequestStatusCode} error: {result.FailReason}");
+                        if (attempt < 3 && (status == 0 || status >= 500 || status == 408 || status == 429)) {
+                            await Task.Delay(1000 * attempt);
+                            continue;
+                        }
+                        return;
+                }
             }
         }
 

@@ -227,23 +227,60 @@ namespace BeatLeader.WebRequests {
         protected WebRequestParams RequestParams { get; }
 
         private Task<HttpResponseMessage?> _requestTask;
-        private readonly HttpRequestMessage _requestMessage;
+        private HttpRequestMessage _requestMessage;
         private readonly SendRequestDelegate _sendCallback;
         private readonly Task _processTask;
         
         private readonly CancellationToken _cancellationToken;
         private readonly CancellationTokenSource _cancellationTokenSource;
 
+        private int EffectiveRetryCount => RequestParams.RetryCount > 0
+            ? RequestParams.RetryCount
+            : (_requestMessage.Method == HttpMethod.Get ? 2 : 0);
+
+        private static bool IsTransientNetworkException(Exception ex, CancellationToken token) {
+            if (token.IsCancellationRequested) return false;
+            if (ex is TaskCanceledException or OperationCanceledException) return false;
+            if (ex is TimeoutException or HttpRequestException or WebException or IOException) return true;
+            return ex.InnerException != null && IsTransientNetworkException(ex.InnerException, token);
+        }
+
+        private static bool TryCloneRequestMessage(HttpRequestMessage source, out HttpRequestMessage? clone) {
+            clone = null;
+            if (source.Content != null && source.Content is not ByteArrayContent and not StringContent) {
+                return false;
+            }
+
+            var next = new HttpRequestMessage(source.Method, source.RequestUri) {
+                Version = source.Version
+            };
+            foreach (var header in source.Headers) {
+                next.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            }
+            if (source.Content != null) {
+                var bytes = source.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult();
+                var nextContent = new ByteArrayContent(bytes);
+                foreach (var header in source.Content.Headers) {
+                    nextContent.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                }
+                next.Content = nextContent;
+            }
+            clone = next;
+            return true;
+        }
+
         private async Task ProcessWebRequest(CancellationToken token) {
             HttpResponseMessage? result = null;
+            var retrying = false;
             try {
                 Plugin.Log.Debug($"[Request({_requestTask.GetHashCode()})]: {_requestMessage.RequestUri}");
 
                 RequestState = RequestState.Started;
                 result = await _requestTask;
                 if (_requestTask.IsFaulted || result is null) {
-                    if (RetryAttempt < RequestParams.RetryCount) {
-                        await Retry();
+                    if (RetryAttempt < EffectiveRetryCount && TryCloneRequestMessage(_requestMessage, out var retryMsg) && retryMsg != null) {
+                        retrying = true;
+                        await Retry(retryMsg);
                         return;
                     } else {
                         throw _requestTask.Exception ?? new Exception("Request task faulted for unknown reason");
@@ -259,20 +296,33 @@ namespace BeatLeader.WebRequests {
 
                     Plugin.Log.Debug($"[Request({_requestTask.GetHashCode()})] Status code: {RequestStatusCode}");
                 } else {
-                    await ProcessFailure(result, null);
+                    retrying = await ProcessFailure(result, null);
                 }
             } catch (Exception ex) {
-                await ProcessFailure(null, ex);
+                retrying = await ProcessFailure(null, ex);
             } finally {
                 result?.Dispose();   // important
-                _requestMessage.Dispose();
+                if (!retrying) {
+                    _requestMessage.Dispose();
+                }
             }
 
-            Dispose();
+            if (!retrying) {
+                Dispose();
+            }
         }
 
-        private async Task ProcessFailure(HttpResponseMessage? httpResponse, Exception? ex) {
+        private async Task<bool> ProcessFailure(HttpResponseMessage? httpResponse, Exception? ex) {
             if (ex != null) {
+                if (IsTransientNetworkException(ex, _cancellationToken) &&
+                    RetryAttempt < EffectiveRetryCount &&
+                    TryCloneRequestMessage(_requestMessage, out var retryMsg) &&
+                    retryMsg != null) {
+                    Plugin.Log.Debug($"[Request({_requestTask.GetHashCode()})] Transient failure ({ex.GetType().Name}), retrying ({RetryAttempt + 1}/{EffectiveRetryCount})...");
+                    await Retry(retryMsg);
+                    return true;
+                }
+
                 RequestState = RequestState.Failed;
                 if (ex is TaskCanceledException) {
                     FailReason = "Request cancelled";
@@ -284,23 +334,39 @@ namespace BeatLeader.WebRequests {
             } else if (httpResponse != null) {
                 NetworkingUtils.GetRequestFailReason(httpResponse, out string failReason, out bool shouldRetry);
 
-                if (shouldRetry && RetryAttempt < RequestParams.RetryCount) {
-                    await Retry();
-                    return;
+                if (shouldRetry &&
+                    RetryAttempt < EffectiveRetryCount &&
+                    TryCloneRequestMessage(_requestMessage, out var retryMsg) &&
+                    retryMsg != null) {
+                    await Retry(retryMsg);
+                    return true;
                 } else {
                     RequestState = RequestState.Failed;
                     FailReason = failReason;
                     Plugin.Log.Info($"[Request({_requestTask.GetHashCode()})] Fail reason: {failReason}");
                 }
             }
+            return false;
         }
 
         private static string FormatFailReason(Exception ex) {
             return WebRequestFailReasonFormatter.Format(ex);
         }
 
-        private async Task Retry() {
+        private async Task Retry(HttpRequestMessage nextRequestMessage) {
             RetryAttempt++;
+            _requestMessage.Dispose();
+            _requestMessage = nextRequestMessage;
+
+            try {
+                await Task.Delay(500 * RetryAttempt, _cancellationToken);
+            } catch (TaskCanceledException) {
+                _requestMessage.Dispose();
+                RequestState = RequestState.Failed;
+                FailReason = "Request cancelled";
+                Dispose();
+                return;
+            }
 
             _requestTask = SendWebRequest(_sendCallback, _cancellationToken);
             await ProcessWebRequest(_cancellationToken);
