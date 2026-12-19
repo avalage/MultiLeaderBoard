@@ -10,7 +10,7 @@ Now you can have **BeatLeader**, **ScoreSaber**, and **AccSaber Reloaded** combi
 ![PC preview](./Media/cover.png)
 
 ### Quest Native (1.40.8)
-![Quest Native preview](./Media/quest-native.jpg)
+![Quest Native preview](./Media/quest-native-v2.jpg)
 
 ## Usage
 
