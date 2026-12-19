@@ -38,7 +38,7 @@ namespace BeatLeader {
 
     StringW MapStatus::GetContent() {
         return StringW(R"(
-            <horizontal id="background" pref-height="5" pad-left="3" pad-right="3" horizontal-fit="PreferredSize" child-align="MiddleCenter" bg="round-rect-panel">
+            <horizontal id="background" pref-height="5" pad-left="2" pad-right="2" horizontal-fit="PreferredSize" child-align="MiddleCenter" bg="round-rect-panel">
                 <text id="statusText" font-size="3.4" align="Midline" word-wrapping="false"/>
             </horizontal>
         )");

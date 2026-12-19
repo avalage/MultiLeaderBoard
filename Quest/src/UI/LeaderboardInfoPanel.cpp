@@ -53,13 +53,13 @@ namespace BeatLeader {
     StringW LeaderboardInfoPanel::GetContent() {
         return StringW(R"(
             <horizontal pref-height="6" spacing="1" size-delta-x="87">
-                <horizontal spacing="1" ignore-layout="true" child-expand-width="false" child-control-width="false" child-align="MiddleLeft" pad-left="4">
+                <horizontal spacing="1" ignore-layout="true" child-expand-width="false" child-control-width="false" child-align="MiddleLeft" pad-left="3">
                     <macro.as-host host="_homeButton">
                         <macro.reparent transform="_uiComponent"/>
                     </macro.as-host>
                 </horizontal>
 
-                <horizontal ignore-layout="true" horizontal-fit="PreferredSize" spacing="2" child-align="MiddleCenter">
+                <horizontal ignore-layout="true" horizontal-fit="PreferredSize" spacing="1.2" anchor-pos-x="-3.5" child-align="MiddleCenter">
                     <macro.as-host host="_rankedStarsModeButton">
                         <macro.reparent transform="_uiComponent"/>
                     </macro.as-host>
@@ -85,7 +85,7 @@ namespace BeatLeader {
                     </macro.as-host>
                 </horizontal>
 
-                <horizontal spacing="2" ignore-layout="true" child-expand-width="false" child-control-width="false" child-align="MiddleRight" pad-right="3">
+                <horizontal spacing="1.5" ignore-layout="true" child-expand-width="false" child-control-width="false" child-align="MiddleRight" pad-right="3">
                     <macro.as-host host="_websiteButton">
                         <macro.reparent transform="_uiComponent"/>
                     </macro.as-host>

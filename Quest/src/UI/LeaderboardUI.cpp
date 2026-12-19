@@ -148,12 +148,17 @@ namespace LeaderboardUI {
     TMPro::TextMeshProUGUI* globalRank = NULL;
     HMUI::ImageView* globalRankIcon = NULL;
     TMPro::TextMeshProUGUI* countryRankAndPp = NULL;
+    TMPro::TextMeshProUGUI* playerPpText = NULL;
     HMUI::ImageView* countryRankIcon = NULL;
 
     RectTransform* ssRankLayoutTransform = NULL;
-    TMPro::TextMeshProUGUI* ssRankText = NULL;
+    TMPro::TextMeshProUGUI* ssGlobalRank = NULL;
+    TMPro::TextMeshProUGUI* ssCountryRank = NULL;
+    TMPro::TextMeshProUGUI* ssPpText = NULL;
     RectTransform* asRankLayoutTransform = NULL;
-    TMPro::TextMeshProUGUI* asRankText = NULL;
+    TMPro::TextMeshProUGUI* asGlobalRank = NULL;
+    TMPro::TextMeshProUGUI* asCountryRank = NULL;
+    TMPro::TextMeshProUGUI* asPpText = NULL;
     bool ssProfileVisible = false;
     bool asProfileVisible = false;
     int externalProfileRequestId = 0;
@@ -241,7 +246,7 @@ namespace LeaderboardUI {
 
         // If we have a player, update the global rank, country rank and pp
         auto const& player = PlayerController::currentPlayer;
-        if (player != std::nullopt && globalRank && countryRankAndPp) {
+        if (player != std::nullopt && globalRank && countryRankAndPp && playerPpText) {
             // Calculate the changes (only when we have valid rank history)
             int rankChange = (player->rank > 0 && player->lastRank > 0) ? (player->lastRank - player->rank) : 0;
             int countryRankChange = (player->countryRank > 0 && player->lastCountryRank > 0) ? (player->lastCountryRank - player->countryRank) : 0;
@@ -256,6 +261,8 @@ namespace LeaderboardUI {
             globalRank->set_richText(true);
             countryRankAndPp->set_enableWordWrapping(false);
             countryRankAndPp->set_richText(true);
+            playerPpText->set_enableWordWrapping(false);
+            playerPpText->set_richText(true);
 
             if (darkGold) {
                 string blColor = BeatLeader::DarkGoldTheme::BeatLeaderPpHtml;
@@ -264,27 +271,27 @@ namespace LeaderboardUI {
                     + (rankChange != 0 ? getColoredChange(rankChange) + to_string(rankChange) + "</color>" : ""),
                     true
                 );
-                auto rankText = "<color=" + blColor + "><size=70%>#</size>" + countryRankStr + "</color>"
-                    + (countryRankChange != 0 ? getColoredChange(countryRankChange) + to_string(countryRankChange) + "</color>" : "")
-                    + "  <color=" + blColor + ">" + to_string_wprecision(player->pp, 2) + "<size=70%>pp</size></color>"
+                auto countryText = "<color=" + blColor + "><size=70%>#</size>" + countryRankStr + "</color>"
+                    + (countryRankChange != 0 ? getColoredChange(countryRankChange) + to_string(countryRankChange) + "</color>" : "");
+                auto ppText = "<color=" + blColor + ">" + to_string_wprecision(player->pp, 2) + "<size=70%>pp</size></color>"
                     + (ppChange != 0 ? getColoredChange(ppChange) + to_string_wprecision(ppChange, 2) + "pp</color>" : "");
-                countryRankAndPp->SetText(rankText, true);
-                float fontSize = compactRows ? 3.2f : (rankText.length() > 80 ? 3.2f : 3.8f);
+                countryRankAndPp->SetText(countryText, true);
+                playerPpText->SetText(ppText, true);
+                float fontSize = compactRows ? 3.2f : 3.6f;
                 countryRankAndPp->set_fontSize(fontSize);
                 globalRank->set_fontSize(fontSize);
+                playerPpText->set_fontSize(fontSize);
             } else {
                 globalRank->SetText("#" + rankStr + (rankChange != 0 ? getColoredChange(rankChange) + to_string(rankChange) : ""), true);
-                auto rankText = "#" + countryRankStr + " " + (countryRankChange != 0 ? getColoredChange(countryRankChange) + to_string(countryRankChange) : "")
-                    + "  <color=#B856FF>" + to_string_wprecision(player->pp, 2) + "pp " + (ppChange != 0 ? getColoredChange(ppChange) + to_string_wprecision(ppChange, 2) + "pp" : "");
-                countryRankAndPp->SetText(rankText, true);
+                auto countryText = "#" + countryRankStr + (countryRankChange != 0 ? " " + getColoredChange(countryRankChange) + to_string(countryRankChange) : "");
+                auto ppText = "<color=#B856FF>" + to_string_wprecision(player->pp, 2) + "pp" + (ppChange != 0 ? " " + getColoredChange(ppChange) + to_string_wprecision(ppChange, 2) + "pp" : "") + "</color>";
+                countryRankAndPp->SetText(countryText, true);
+                playerPpText->SetText(ppText, true);
 
-                if (rankText.length() > 60) {
-                    countryRankAndPp->set_fontSize(3);
-                    globalRank->set_fontSize(3);
-                } else {
-                    countryRankAndPp->set_fontSize(4);
-                    globalRank->set_fontSize(4);
-                }
+                float fontSize = (countryText.length() + ppText.length() > 60) ? 3.0f : 3.6f;
+                countryRankAndPp->set_fontSize(fontSize);
+                globalRank->set_fontSize(fontSize);
+                playerPpText->set_fontSize(fontSize);
             }
 
             if (rankLayoutTransform) {
@@ -371,7 +378,7 @@ namespace LeaderboardUI {
         std::string playerId = player->id;
 
         ScoreSaberProvider::GetProfileAsync(playerId, useCache, [reqId, playerId](ScoreSaberProvider::PlayerProfile const& profile) {
-            if (reqId != externalProfileRequestId || !ssRankText) {
+            if (reqId != externalProfileRequestId || !ssGlobalRank || !ssCountryRank || !ssPpText) {
                 return;
             }
             if (!profile.valid) {
@@ -381,10 +388,9 @@ namespace LeaderboardUI {
                 return;
             }
 
-            std::string text = FormatUtils::FormatProfileRank(profile.rank, BeatLeader::DarkGoldTheme::ScoreSaberPpHtml)
-                + "   " + FormatUtils::FormatProfileRank(profile.countryRank, BeatLeader::DarkGoldTheme::ScoreSaberPpHtml)
-                + "   " + FormatUtils::FormatProfilePp(profile.pp, BeatLeader::DarkGoldTheme::ScoreSaberPpHtml);
-            ssRankText->SetText(text, true);
+            ssGlobalRank->SetText(FormatUtils::FormatProfileRank(profile.rank, BeatLeader::DarkGoldTheme::ScoreSaberPpHtml), true);
+            ssCountryRank->SetText(FormatUtils::FormatProfileRank(profile.countryRank, BeatLeader::DarkGoldTheme::ScoreSaberPpHtml), true);
+            ssPpText->SetText(FormatUtils::FormatProfilePp(profile.pp, BeatLeader::DarkGoldTheme::ScoreSaberPpHtml), true);
             ssProfileVisible = true;
             updatePlayerRank();
             updatePlayerHeaderLayout(getModConfig().ExperienceBarEnabled.GetValue());
@@ -397,7 +403,7 @@ namespace LeaderboardUI {
         }
 
         AccSaberProvider::GetProfileAsync(playerId, useCache, [reqId, playerId](AccSaberProvider::PlayerProfile const& profile) {
-            if (reqId != externalProfileRequestId || !asRankText) {
+            if (reqId != externalProfileRequestId || !asGlobalRank || !asCountryRank || !asPpText) {
                 return;
             }
             if (!profile.valid || !getModConfig().AccSaberProfileStatsDisplay.GetValue()) {
@@ -407,10 +413,9 @@ namespace LeaderboardUI {
                 return;
             }
 
-            std::string text = FormatUtils::FormatProfileRank(profile.rank, BeatLeader::DarkGoldTheme::AccSaberApHtml)
-                + "   " + FormatUtils::FormatProfileRank(profile.countryRank, BeatLeader::DarkGoldTheme::AccSaberApHtml)
-                + "   " + FormatUtils::FormatProfileAp(profile.ap, BeatLeader::DarkGoldTheme::AccSaberApHtml);
-            asRankText->SetText(text, true);
+            asGlobalRank->SetText(FormatUtils::FormatProfileRank(profile.rank, BeatLeader::DarkGoldTheme::AccSaberApHtml), true);
+            asCountryRank->SetText(FormatUtils::FormatProfileRank(profile.countryRank, BeatLeader::DarkGoldTheme::AccSaberApHtml), true);
+            asPpText->SetText(FormatUtils::FormatProfileAp(profile.ap, BeatLeader::DarkGoldTheme::AccSaberApHtml), true);
             asProfileVisible = true;
             updatePlayerRank();
             updatePlayerHeaderLayout(getModConfig().ExperienceBarEnabled.GetValue());
@@ -483,6 +488,9 @@ namespace LeaderboardUI {
             asProfileVisible = false;
             globalRank->SetText("#0", true);
             countryRankAndPp->SetText("#0", true);
+            if (playerPpText) {
+                playerPpText->SetText("", true);
+            }
             playerAvatar->HideImage();
             updatePlayerHeaderLayout(false);
             if (countryRankIcon) {
@@ -562,19 +570,25 @@ namespace LeaderboardUI {
     }
 
     static bool isStockBeatLeaderTransform(UnityEngine::Transform* t) {
-        if (!t || !IsStockBeatLeaderPresent()) return false;
+        if (!t || !plvc || !IsStockBeatLeaderPresent()) return false;
+        auto plvcTransform = plvc->get_transform();
+        if (!plvcTransform || !t->IsChildOf(plvcTransform)) return false;
         auto cur = t;
         for (int depth = 0; depth < 6 && cur != nullptr; depth++) {
-            std::string n = static_cast<std::string>(cur->get_name());
-            if (n.rfind("BeatLeader", 0) == 0 ||
-                n.rfind("MapDifficultyPanel", 0) == 0 ||
-                n.rfind("ReeUIComponent", 0) == 0 ||
-                n == "BSMLFloatingScreen") {
-                if (!isOwnBeatLeaderChild(cur)) {
-                    return true;
+            auto nameW = cur->get_name();
+            if (nameW) {
+                std::string n = static_cast<std::string>(nameW);
+                if (n.rfind("BeatLeader", 0) == 0 ||
+                    n.rfind("MapDifficultyPanel", 0) == 0 ||
+                    n.rfind("ReeUIComponent", 0) == 0) {
+                    if (!isOwnBeatLeaderChild(cur)) {
+                        return true;
+                    }
                 }
             }
-            cur = cur->get_parent().ptr();
+            if (cur == plvcTransform.ptr()) break;
+            auto parentW = cur->get_parent();
+            cur = parentW ? parentW.ptr() : nullptr;
         }
         return false;
     }
@@ -591,32 +605,37 @@ namespace LeaderboardUI {
         if (!plvc) return;
 
         if (ssInstalled) {
+            auto plvcTransform = plvc->get_transform();
             ArrayW<UnityEngine::Transform*> transforms = plvc->get_gameObject()->get_transform()->FindObjectsOfType<UnityEngine::Transform*>();
             for (size_t i = 0; i < transforms.size(); ++i) {
                 auto transform = transforms[i];
                 if (!transform || !transform->get_gameObject()) continue;
+                auto nameW = transform->get_name();
+                if (!nameW) continue;
+                std::string name = static_cast<std::string>(nameW);
                 if (isOwnBeatLeaderChild(transform)) continue;
 
-                // Always keep stock BeatLeader (libbl.so) UI elements hidden, even when MultiLB is toggled OFF
-                if (isStockBeatLeaderTransform(transform)) {
+                // Always keep stock BeatLeader (libbl.so) UI elements under plvc hidden, even when MultiLB is toggled OFF
+                if (plvcTransform && transform->IsChildOf(plvcTransform) && isStockBeatLeaderTransform(transform)) {
                     if (transform->get_gameObject()->get_activeSelf()) {
                         transform->get_gameObject()->SetActive(false);
                     }
                     continue;
                 }
 
-                std::string name = static_cast<std::string>(transform->get_name());
                 bool isKnownSS = (name == "ScoreSaberClickableImage" ||
                                   name == "CustomUIText-ScoreSaber");
+                auto parentW = transform->get_parent();
+                auto grandParentW = parentW ? parentW->get_parent() : UnityW<UnityEngine::Transform>(nullptr);
                 bool isSSChild = (name == "BSMLHorizontalLayoutGroup" ||
                                   name == "BSMLVerticalLayoutGroup" ||
                                   name == "SettingsButton" ||
                                   name == "BSMLButton" ||
                                   name == "BSMLClickableImage") &&
-                                 transform->get_parent() &&
-                                 (transform->get_parent()->get_name() == "PlatformLeaderboardViewController" ||
-                                  (transform->get_parent()->get_parent() &&
-                                   transform->get_parent()->get_parent()->get_name() == "PlatformLeaderboardViewController"));
+                                 parentW &&
+                                 ((parentW->get_name() && parentW->get_name() == "PlatformLeaderboardViewController") ||
+                                  (grandParentW && grandParentW->get_name() &&
+                                   grandParentW->get_name() == "PlatformLeaderboardViewController"));
                 if ((isKnownSS || isSSChild) && transform->get_gameObject()->get_activeSelf()) {
                     addScoreSaberElement(transform);
                 }
@@ -634,7 +653,9 @@ namespace LeaderboardUI {
 
             if (!ssLoadingIndicator) {
                 ssLoadingIndicator = Resources::FindObjectsOfTypeAll<UnityEngine::GameObject*>()->FirstOrDefault([](auto x) {
-                    return x->get_name() == "ScoreSaberLoadingIndicator" && x->get_transform()->get_parent()->get_name() != "BSMLStackLayoutGroup";
+                    return x && x->get_name() && x->get_name() == "ScoreSaberLoadingIndicator" &&
+                           x->get_transform() && x->get_transform()->get_parent() &&
+                           x->get_transform()->get_parent()->get_name() != "BSMLStackLayoutGroup";
                 });
             }
             if (ssLoadingIndicator && showBeatLeader) {
@@ -1251,56 +1272,84 @@ namespace LeaderboardUI {
             expBarTransform->set_anchorMax(UnityEngine::Vector2(0.5f, 0.5f));
             expBarTransform->set_anchoredPosition({142, 126});
 
+            auto setFixedCell = [](UnityEngine::GameObject* go, float w, float h) {
+                auto* le = go->GetComponent<UnityEngine::UI::LayoutElement*>();
+                if (!le) le = go->AddComponent<UnityEngine::UI::LayoutElement*>();
+                le->set_minWidth(w);
+                le->set_preferredWidth(w);
+                le->set_minHeight(h);
+                le->set_preferredHeight(h);
+            };
+            auto createStatsCellText = [&](UnityEngine::Transform* parent, float w) -> TMPro::TextMeshProUGUI* {
+                auto* txt = ::BSML::Lite::CreateText(parent, "");
+                txt->set_fontSize(3.2f);
+                txt->set_fontStyle(TMPro::FontStyles::Normal);
+                txt->set_richText(true);
+                txt->set_enableWordWrapping(false);
+                txt->set_alignment(TMPro::TextAlignmentOptions::Center);
+                setFixedCell(txt->get_gameObject(), w, 3.2f);
+                return txt;
+            };
+            auto createStatsIconSlot = [&](UnityEngine::Transform* parent, float w) -> UnityEngine::UI::HorizontalLayoutGroup* {
+                auto* slot = ::BSML::Lite::CreateHorizontalLayoutGroup(parent);
+                slot->set_childControlWidth(false);
+                slot->set_childControlHeight(false);
+                slot->set_childForceExpandWidth(false);
+                slot->set_childForceExpandHeight(false);
+                slot->set_childAlignment(UnityEngine::TextAnchor::MiddleCenter);
+                setFixedCell(slot->get_gameObject(), w, 3.2f);
+                return slot;
+            };
+            auto configureStatsRow = [](UnityEngine::UI::HorizontalLayoutGroup* row, float y) -> RectTransform* {
+                row->set_spacing(1.0f);
+                row->set_childControlWidth(true);
+                row->set_childControlHeight(true);
+                row->set_childForceExpandWidth(false);
+                row->set_childForceExpandHeight(false);
+                row->set_childAlignment(UnityEngine::TextAnchor::MiddleCenter);
+                EnableHorizontalFit(row);
+                auto rt = row->get_transform().cast<RectTransform>();
+                rt->set_anchorMin(UnityEngine::Vector2(0.5f, 0.5f));
+                rt->set_anchorMax(UnityEngine::Vector2(0.5f, 0.5f));
+                rt->set_anchoredPosition({142.0f, y});
+                return rt.ptr();
+            };
+
+            constexpr float iconColW = 3.2f;
+            constexpr float globalColW = 10.5f;
+            constexpr float countryColW = 7.5f;
+            constexpr float ppColW = 15.0f;
+
             auto rankLayout = ::BSML::Lite::CreateHorizontalLayoutGroup(parentScreen->get_transform());
-            rankLayout->set_spacing(3);
-            EnableHorizontalFit(rankLayout);
-            rankLayoutTransform = rankLayout->get_transform().cast<RectTransform>();
-            rankLayoutTransform->set_anchorMin(UnityEngine::Vector2(0.5f, 0.5f));
-            rankLayoutTransform->set_anchorMax(UnityEngine::Vector2(0.5f, 0.5f));
-            rankLayoutTransform->set_anchoredPosition({142, 50});
+            rankLayoutTransform = configureStatsRow(rankLayout, 50.0f);
 
-            auto globalLayout = ::BSML::Lite::CreateHorizontalLayoutGroup(rankLayout->get_transform());
-            globalLayout->set_spacing(1);
-            EnableHorizontalFit(globalLayout);
-            globalRankIcon = ::BSML::Lite::CreateImage(globalLayout->get_transform(), BundleLoader::bundle->globeIcon);
-            globalRank = ::BSML::Lite::CreateText(globalLayout->get_transform(), "");
-            globalRank->set_fontStyle(TMPro::FontStyles::Normal);
+            auto globalIconSlot = createStatsIconSlot(rankLayout->get_transform(), iconColW);
+            globalRankIcon = ::BSML::Lite::CreateImage(globalIconSlot->get_transform(), BundleLoader::bundle->globeIcon);
+            globalRankIcon->get_transform().cast<RectTransform>()->set_sizeDelta({3.2f, 3.2f});
+            globalRank = createStatsCellText(rankLayout->get_transform(), globalColW);
 
-            auto countryLayout = ::BSML::Lite::CreateHorizontalLayoutGroup(rankLayout->get_transform());
-            countryLayout->set_spacing(1);
-            EnableHorizontalFit(countryLayout);
-            countryRankIcon = ::BSML::Lite::CreateImage(countryLayout->get_transform(), BundleLoader::bundle->globeIcon);
-            countryRankAndPp = ::BSML::Lite::CreateText(countryLayout->get_transform(), "");
-            countryRankAndPp->set_fontStyle(TMPro::FontStyles::Normal);
+            auto countryIconSlot = createStatsIconSlot(rankLayout->get_transform(), iconColW);
+            countryRankIcon = ::BSML::Lite::CreateImage(countryIconSlot->get_transform(), BundleLoader::bundle->globeIcon);
+            countryRankIcon->get_transform().cast<RectTransform>()->set_sizeDelta({3.2f, 2.2f});
+            countryRankAndPp = createStatsCellText(rankLayout->get_transform(), countryColW);
+            playerPpText = createStatsCellText(rankLayout->get_transform(), ppColW);
 
             auto ssRankLayout = ::BSML::Lite::CreateHorizontalLayoutGroup(parentScreen->get_transform());
-            ssRankLayout->set_spacing(2);
-            EnableHorizontalFit(ssRankLayout);
-            ssRankLayoutTransform = ssRankLayout->get_transform().cast<RectTransform>();
-            ssRankLayoutTransform->set_anchorMin(UnityEngine::Vector2(0.5f, 0.5f));
-            ssRankLayoutTransform->set_anchorMax(UnityEngine::Vector2(0.5f, 0.5f));
-            ssRankLayoutTransform->set_anchoredPosition({142.0f, 46.5f});
-            ssRankText = ::BSML::Lite::CreateText(ssRankLayout->get_transform(), "");
-            ssRankText->set_fontSize(3.2f);
-            ssRankText->set_fontStyle(TMPro::FontStyles::Normal);
-            ssRankText->set_richText(true);
-            ssRankText->set_enableWordWrapping(false);
-            ssRankText->set_alignment(TMPro::TextAlignmentOptions::Center);
+            ssRankLayoutTransform = configureStatsRow(ssRankLayout, 46.5f);
+            createStatsIconSlot(ssRankLayout->get_transform(), iconColW);
+            ssGlobalRank = createStatsCellText(ssRankLayout->get_transform(), globalColW);
+            createStatsIconSlot(ssRankLayout->get_transform(), iconColW);
+            ssCountryRank = createStatsCellText(ssRankLayout->get_transform(), countryColW);
+            ssPpText = createStatsCellText(ssRankLayout->get_transform(), ppColW);
             ssRankLayout->get_gameObject()->SetActive(false);
 
             auto asRankLayout = ::BSML::Lite::CreateHorizontalLayoutGroup(parentScreen->get_transform());
-            asRankLayout->set_spacing(2);
-            EnableHorizontalFit(asRankLayout);
-            asRankLayoutTransform = asRankLayout->get_transform().cast<RectTransform>();
-            asRankLayoutTransform->set_anchorMin(UnityEngine::Vector2(0.5f, 0.5f));
-            asRankLayoutTransform->set_anchorMax(UnityEngine::Vector2(0.5f, 0.5f));
-            asRankLayoutTransform->set_anchoredPosition({142.0f, 43.0f});
-            asRankText = ::BSML::Lite::CreateText(asRankLayout->get_transform(), "");
-            asRankText->set_fontSize(3.2f);
-            asRankText->set_fontStyle(TMPro::FontStyles::Normal);
-            asRankText->set_richText(true);
-            asRankText->set_enableWordWrapping(false);
-            asRankText->set_alignment(TMPro::TextAlignmentOptions::Center);
+            asRankLayoutTransform = configureStatsRow(asRankLayout, 43.0f);
+            createStatsIconSlot(asRankLayout->get_transform(), iconColW);
+            asGlobalRank = createStatsCellText(asRankLayout->get_transform(), globalColW);
+            createStatsIconSlot(asRankLayout->get_transform(), iconColW);
+            asCountryRank = createStatsCellText(asRankLayout->get_transform(), countryColW);
+            asPpText = createStatsCellText(asRankLayout->get_transform(), ppColW);
             asRankLayout->get_gameObject()->SetActive(false);
 
             if (PlayerController::currentPlayer != std::nullopt) {
@@ -1501,7 +1550,7 @@ namespace LeaderboardUI {
 
         if (showBeatLeaderButton == NULL) {
             auto headerTransform = self->get_gameObject()->get_transform()->Find("HeaderPanel")->get_transform();
-            showBeatleaderText = BSML::Lite::CreateText(headerTransform, "MultiLB", {-54.0f, 5.5f}, {16, 3});
+            showBeatleaderText = BSML::Lite::CreateText(headerTransform, "BeatLeader", {-54.0f, 5.5f}, {16, 3});
             showBeatleaderText->set_fontSize(3.0f);
             showBeatleaderText->set_alignment(TMPro::TextAlignmentOptions::Center);
             if (BeatLeader::DarkGoldTheme::Enabled()) {
@@ -2256,10 +2305,15 @@ namespace LeaderboardUI {
         ResultsView::reset();
         upPageButton = NULL;
         groupsSelector = NULL;
+        playerPpText = NULL;
         ssRankLayoutTransform = NULL;
-        ssRankText = NULL;
+        ssGlobalRank = NULL;
+        ssCountryRank = NULL;
+        ssPpText = NULL;
         asRankLayoutTransform = NULL;
-        asRankText = NULL;
+        asGlobalRank = NULL;
+        asCountryRank = NULL;
+        asPpText = NULL;
         contextsBg = NULL;
         votingBg = NULL;
         ssProfileVisible = false;

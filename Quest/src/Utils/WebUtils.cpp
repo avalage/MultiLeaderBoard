@@ -8,6 +8,7 @@
 #include "libcurl/shared/easy.h"
 
 #include <filesystem>
+#include <mutex>
 #include <sstream>
 
 #define TIMEOUT 60
@@ -137,16 +138,56 @@ namespace WebUtils {
         return document;
     }
 
-    string getCookieFile() {
-        string directory = getDataDir(modInfo) + "cookies/";
-        std::filesystem::create_directories(directory);
-        string ownCookie = directory + "cookies.txt";
+    static std::mutex cookieSyncMutex;
+
+    string getStockCookieFile() {
+        return "/sdcard/ModData/com.beatgames.beatsaber/Mods/bl/cookies/cookies.txt";
+    }
+
+    static bool hasNonEmptyFile(string const& path) {
         std::error_code ec;
-        if (!std::filesystem::exists(ownCookie, ec)) {
-            const string stockCookie = "/sdcard/ModData/com.beatgames.beatsaber/Mods/bl/cookies/cookies.txt";
-            if (std::filesystem::exists(stockCookie, ec)) {
-                std::filesystem::copy_file(stockCookie, ownCookie, std::filesystem::copy_options::skip_existing, ec);
+        return std::filesystem::exists(path, ec) && std::filesystem::file_size(path, ec) > 0;
+    }
+
+    static void copyCookieAtomic(string const& src, string const& dst) {
+        std::error_code ec;
+        if (!hasNonEmptyFile(src)) {
+            return;
+        }
+        auto dstPath = std::filesystem::path(dst);
+        std::filesystem::create_directories(dstPath.parent_path(), ec);
+        auto tmpPath = dstPath;
+        tmpPath += ".mlb.tmp";
+        std::filesystem::copy_file(src, tmpPath, std::filesystem::copy_options::overwrite_existing, ec);
+        if (!ec) {
+            std::filesystem::rename(tmpPath, dstPath, ec);
+            if (ec) {
+                std::filesystem::remove(tmpPath, ec);
+                ec.clear();
+                std::filesystem::copy_file(src, dstPath, std::filesystem::copy_options::overwrite_existing, ec);
             }
+        }
+    }
+
+    static void syncCookiesToStock(string const& ownCookie) {
+        std::lock_guard<std::mutex> lock(cookieSyncMutex);
+        copyCookieAtomic(ownCookie, getStockCookieFile());
+    }
+
+    string getCookieFile() {
+        std::lock_guard<std::mutex> lock(cookieSyncMutex);
+        string directory = getDataDir(modInfo) + "cookies/";
+        std::error_code ec;
+        std::filesystem::create_directories(directory, ec);
+        string ownCookie = directory + "cookies.txt";
+        const string stockCookie = getStockCookieFile();
+        bool ownHasData = hasNonEmptyFile(ownCookie);
+        bool stockHasData = hasNonEmptyFile(stockCookie);
+        if (!ownHasData && stockHasData) {
+            copyCookieAtomic(stockCookie, ownCookie);
+        } else if (ownHasData && !stockHasData) {
+            // Keep stock BeatLeader cookie file in sync so ReeSabers and stock libbl.so see the BeatLeader login
+            copyCookieAtomic(ownCookie, stockCookie);
         }
         return ownCookie;
     }
@@ -414,6 +455,9 @@ namespace WebUtils {
                 } else {
                     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &httpCode);
                     curl_easy_cleanup(curl);
+                    if (httpCode >= 200 && httpCode < 300) {
+                        syncCookiesToStock(cookieFile);
+                    }
                     finished(httpCode, val);
                 }
             }
@@ -488,6 +532,9 @@ namespace WebUtils {
                     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &httpCode);
                     curl_easy_cleanup(curl);
                     curl_formfree(formpost);
+                    if (httpCode >= 200 && httpCode < 300) {
+                        syncCookiesToStock(cookieFile);
+                    }
                     //curl_mime_free(form);
                     finished(httpCode, val);
                 }

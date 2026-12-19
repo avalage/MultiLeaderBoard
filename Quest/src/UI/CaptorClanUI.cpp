@@ -21,12 +21,12 @@ DEFINE_TYPE(MultiLeaderboard, CaptorClanTagComponent);
 DEFINE_TYPE(MultiLeaderboard, CaptorClanComponent);
 
 namespace {
-    constexpr float DefaultScale = 1.05f;
-    constexpr float HoverScale = 1.1f;
-    constexpr float ClanTagScale = 1.1f;
+    constexpr float DefaultScale = 0.95f;
+    constexpr float HoverScale = 1.02f;
+    constexpr float ClanTagScale = 1.0f;
     constexpr float ClanTagWidthPerCharacter = 1.0f;
-    constexpr float ClanTagMinWidth = 3.0f;
-    constexpr float ClanTagMaxWidth = 5.5f;
+    constexpr float ClanTagMinWidth = 2.8f;
+    constexpr float ClanTagMaxWidth = 4.8f;
     constexpr float HeaderBackgroundAlpha = 221.0f / 255.0f;
 
     void ApplyHeaderBackgroundColor(HMUI::ImageView* background) {
@@ -164,7 +164,7 @@ namespace BeatLeader {
 
     StringW CaptorClanView::GetContent() {
         return StringW(R"(
-            <horizontal id="_background" pad-left="1" pad-right="1" spacing="2" bg="round-rect-panel">
+            <horizontal id="_background" pad-left="1" pad-right="1" spacing="1" bg="round-rect-panel">
                 <horizontal pref-height="6">
                     <text id="_captorClanText" font-size="4" align="Midline"/>
                 </horizontal>

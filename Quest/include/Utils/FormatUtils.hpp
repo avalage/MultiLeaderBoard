@@ -225,6 +225,45 @@ namespace FormatUtils {
             return "<alpha=#00>.<alpha=#FF><b><noparse>" + string(tag) + "</noparse></b><alpha=#00>.<alpha=#FF>";
         }
 
+        inline string formatInlineClanTag(Clan const& clan) {
+            string hex = clan.color;
+            if (!hex.empty() && hex.front() == '#') {
+                hex = hex.substr(1);
+            }
+            if (hex.size() >= 6) {
+                hex = hex.substr(0, 6);
+            } else {
+                hex = "444444";
+            }
+
+            int r = 68, g = 68, b = 68;
+            try {
+                r = std::stoi(hex.substr(0, 2), nullptr, 16);
+                g = std::stoi(hex.substr(2, 2), nullptr, 16);
+                b = std::stoi(hex.substr(4, 2), nullptr, 16);
+            } catch (...) {
+                r = 68; g = 68; b = 68;
+            }
+
+            // TMP <mark> renders over the glyph pass, so black text disappears under opaque bright marks.
+            // Keep text crisp white and cap mark luminance + use 40% alpha so every clan color stays vivid and legible.
+            float luminance = (r * 0.299f + g * 0.687f + b * 0.114f) / 255.0f;
+            if (luminance > 0.45f) {
+                float scale = 0.45f / luminance;
+                r = std::clamp(static_cast<int>(r * scale), 0, 255);
+                g = std::clamp(static_cast<int>(g * scale), 0, 255);
+                b = std::clamp(static_cast<int>(b * scale), 0, 255);
+            } else if (luminance < 0.08f) {
+                r = std::max(r, 48);
+                g = std::max(g, 48);
+                b = std::max(b, 48);
+            }
+
+            char markBuf[16];
+            snprintf(markBuf, sizeof(markBuf), "#%02X%02X%02X66", r, g, b);
+            return " <mark=" + string(markBuf) + "><color=#FFFFFF><alpha=#00>.<alpha=#FF><b><noparse>" + clan.tag + "</noparse></b><alpha=#00>.<alpha=#FF></color></mark>";
+        }
+
         inline string FormatNameWithClans(Player const& player, int limit, bool withClans) {
             string clansLabel = withClans ? "<size=90%>" : "";
             int clanCount = player.clans.size();
@@ -238,7 +277,7 @@ namespace FormatUtils {
 
                 for (size_t i = 0; i < clanCount; i++) {
                     Clan clan = player.clans[i];
-                    clansLabel += "  <color=" + clan.color + ">" + clan.tag + "</color>";
+                    clansLabel += formatInlineClanTag(clan);
                 }
                 clansLabel += "</size>";
             }
@@ -333,7 +372,7 @@ namespace FormatUtils {
                     int clanCount = static_cast<int>(score.player.clans.size());
                     clanSizeScale = clanCount == 1 ? 0.86f : (clanCount == 2 ? 0.76f : 0.66f);
                     for (auto const& clan : score.player.clans) {
-                        clanWidth += (utf8VisualWidth(clan.tag) + 1.4f) * clanSizeScale;
+                        clanWidth += (utf8VisualWidth(clan.tag) + 2.2f) * clanSizeScale;
                     }
                 }
                 float allowedNameWidth = std::max(5.0f, maxWidth - clanWidth);
@@ -355,7 +394,7 @@ namespace FormatUtils {
                 int clanScalePct = std::clamp(static_cast<int>(nameScalePct * clanSizeScale), 46, 88);
                 name += "<size=" + to_string(clanScalePct) + "%>";
                 for (auto const& clan : score.player.clans) {
-                    name += " <color=" + clan.color + ">" + clan.tag + "</color>";
+                    name += formatInlineClanTag(clan);
                 }
                 name += "</size>";
             }
@@ -399,7 +438,7 @@ namespace FormatUtils {
         inline string FormatClanScore(ClanScore const& score) {
             string name = "";
             
-            name = "<noparse>" + truncate(score.clan.name, 24) + "</noparse>  <color=" + score.clan.color + ">" + score.clan.tag + "</color>";
+            name = "<noparse>" + truncate(score.clan.name, 24) + "</noparse>" + formatInlineClanTag(score.clan);
 
             string time = getModConfig().TimesetActive.GetValue() ? " <size=60%>" + GetRelativeTimeString(score.timeset) + "</size>" : "";
 
