@@ -561,8 +561,26 @@ namespace LeaderboardUI {
         return false;
     }
 
+    static bool isStockBeatLeaderTransform(UnityEngine::Transform* t) {
+        if (!t || !IsStockBeatLeaderPresent()) return false;
+        auto cur = t;
+        for (int depth = 0; depth < 6 && cur != nullptr; depth++) {
+            std::string n = static_cast<std::string>(cur->get_name());
+            if (n.rfind("BeatLeader", 0) == 0 ||
+                n.rfind("MapDifficultyPanel", 0) == 0 ||
+                n.rfind("ReeUIComponent", 0) == 0 ||
+                n == "BSMLFloatingScreen") {
+                if (!isOwnBeatLeaderChild(cur)) {
+                    return true;
+                }
+            }
+            cur = cur->get_parent().ptr();
+        }
+        return false;
+    }
+
     static void addScoreSaberElement(UnityEngine::Transform* t) {
-        if (!t) return;
+        if (!t || isStockBeatLeaderTransform(t)) return;
         for (auto* existing : ssElements) {
             if (existing == t) return;
         }
@@ -570,42 +588,58 @@ namespace LeaderboardUI {
     }
 
     void syncScoreSaberElementsVisibility() {
-        if (!ssInstalled || !plvc) return;
+        if (!plvc) return;
 
-        ArrayW<UnityEngine::Transform*> transforms = plvc->get_gameObject()->get_transform()->FindObjectsOfType<UnityEngine::Transform*>();
-        for (size_t i = 0; i < transforms.size(); ++i) {
-            auto transform = transforms[i];
-            if (!transform || !transform->get_gameObject()) continue;
-            std::string name = static_cast<std::string>(transform->get_name());
-            bool isKnownSS = (name == "ScoreSaberClickableImage" ||
-                              name == "CustomUIText-ScoreSaber");
-            bool isSSChild = (name == "BSMLHorizontalLayoutGroup" ||
-                              name == "BSMLVerticalLayoutGroup" ||
-                              name == "SettingsButton" ||
-                              name == "BSMLButton" ||
-                              name == "BSMLClickableImage") &&
-                             transform->get_parent() &&
-                             (transform->get_parent()->get_name() == "PlatformLeaderboardViewController" ||
-                              (transform->get_parent()->get_parent() &&
-                               transform->get_parent()->get_parent()->get_name() == "PlatformLeaderboardViewController"));
-            if ((isKnownSS || isSSChild) && transform->get_gameObject()->get_activeSelf() && !isOwnBeatLeaderChild(transform)) {
-                addScoreSaberElement(transform);
+        if (ssInstalled) {
+            ArrayW<UnityEngine::Transform*> transforms = plvc->get_gameObject()->get_transform()->FindObjectsOfType<UnityEngine::Transform*>();
+            for (size_t i = 0; i < transforms.size(); ++i) {
+                auto transform = transforms[i];
+                if (!transform || !transform->get_gameObject()) continue;
+                if (isOwnBeatLeaderChild(transform)) continue;
+
+                // Always keep stock BeatLeader (libbl.so) UI elements hidden, even when MultiLB is toggled OFF
+                if (isStockBeatLeaderTransform(transform)) {
+                    if (transform->get_gameObject()->get_activeSelf()) {
+                        transform->get_gameObject()->SetActive(false);
+                    }
+                    continue;
+                }
+
+                std::string name = static_cast<std::string>(transform->get_name());
+                bool isKnownSS = (name == "ScoreSaberClickableImage" ||
+                                  name == "CustomUIText-ScoreSaber");
+                bool isSSChild = (name == "BSMLHorizontalLayoutGroup" ||
+                                  name == "BSMLVerticalLayoutGroup" ||
+                                  name == "SettingsButton" ||
+                                  name == "BSMLButton" ||
+                                  name == "BSMLClickableImage") &&
+                                 transform->get_parent() &&
+                                 (transform->get_parent()->get_name() == "PlatformLeaderboardViewController" ||
+                                  (transform->get_parent()->get_parent() &&
+                                   transform->get_parent()->get_parent()->get_name() == "PlatformLeaderboardViewController"));
+                if ((isKnownSS || isSSChild) && transform->get_gameObject()->get_activeSelf()) {
+                    addScoreSaberElement(transform);
+                }
             }
-        }
 
-        for (auto* elem : ssElements) {
-            if (elem && elem->get_gameObject() && !isOwnBeatLeaderChild(elem)) {
-                elem->get_gameObject()->SetActive(!showBeatLeader);
+            for (auto* elem : ssElements) {
+                if (elem && elem->get_gameObject() && !isOwnBeatLeaderChild(elem)) {
+                    if (isStockBeatLeaderTransform(elem)) {
+                        elem->get_gameObject()->SetActive(false);
+                    } else {
+                        elem->get_gameObject()->SetActive(!showBeatLeader);
+                    }
+                }
             }
-        }
 
-        if (!ssLoadingIndicator) {
-            ssLoadingIndicator = Resources::FindObjectsOfTypeAll<UnityEngine::GameObject*>()->FirstOrDefault([](auto x) {
-                return x->get_name() == "ScoreSaberLoadingIndicator" && x->get_transform()->get_parent()->get_name() != "BSMLStackLayoutGroup";
-            });
-        }
-        if (ssLoadingIndicator && showBeatLeader) {
-            ssLoadingIndicator->SetActive(false);
+            if (!ssLoadingIndicator) {
+                ssLoadingIndicator = Resources::FindObjectsOfTypeAll<UnityEngine::GameObject*>()->FirstOrDefault([](auto x) {
+                    return x->get_name() == "ScoreSaberLoadingIndicator" && x->get_transform()->get_parent()->get_name() != "BSMLStackLayoutGroup";
+                });
+            }
+            if (ssLoadingIndicator && showBeatLeader) {
+                ssLoadingIndicator->SetActive(false);
+            }
         }
 
         // If stock BeatLeader (libbl.so) is installed alongside MultiLeaderboard, hide stock BeatLeader's duplicate toggle/header widgets
@@ -1467,19 +1501,25 @@ namespace LeaderboardUI {
 
         if (showBeatLeaderButton == NULL) {
             auto headerTransform = self->get_gameObject()->get_transform()->Find("HeaderPanel")->get_transform();
-            showBeatleaderText = BSML::Lite::CreateText(headerTransform, "BeatLeader", {-54.0f, 5.5f}, {16, 3});
+            showBeatleaderText = BSML::Lite::CreateText(headerTransform, "MultiLB", {-54.0f, 5.5f}, {16, 3});
             showBeatleaderText->set_fontSize(3.0f);
             showBeatleaderText->set_alignment(TMPro::TextAlignmentOptions::Center);
             if (BeatLeader::DarkGoldTheme::Enabled()) {
                 showBeatleaderText->set_color(BeatLeader::DarkGoldTheme::AccentYellow);
             }
             showBeatLeaderButton = CreateToggle(headerTransform, showBeatLeader, {-104.0f, 25.0f}, [](bool changed){
-                showBeatLeader = !showBeatLeader;
+                showBeatLeader = changed;
                 if (ssInstalled) {
                     getModConfig().ShowBeatleader.SetValue(showBeatLeader);
                 }
-                plvc->Refresh(true, true);
                 updateSelectedLeaderboard();
+                if (plvc) {
+                    plvc->Refresh(true, true);
+                    if (showBeatLeader) {
+                        updateLeaderboard(plvc);
+                    }
+                }
+                syncScoreSaberElementsVisibility();
             });
             if (showBeatLeaderButton && showBeatLeaderButton->get_transform()) {
                 showBeatLeaderButton->get_transform()->set_localScale({0.85f, 0.85f, 1.0f});

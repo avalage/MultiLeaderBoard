@@ -276,100 +276,116 @@ namespace FormatUtils {
 
             // Dynamic right-to-left column layout in order:
             // Name(+Clan) | Acc (%) | PP/AP | Modifiers | Date | Mistakes | [BeatSaber Score]
-            float cursor = scoresActive ? 76.0f : 89.0f;
+            float rightEdge = scoresActive ? 77.5f : 89.5f;
+            float wMistakes = mistakesActive ? 5.8f : 0.0f;
+            float wTime = timeActive ? 6.2f : 0.0f;
+            float wMods = modsActive ? 8.8f : 0.0f;
+            float wPp = (ppParts > 0) ? ((ppParts >= 3) ? 26.5f : (ppParts == 2 ? 21.5f : 11.5f)) : 0.0f;
+            float wAcc = 11.2f;
+
+            float totalRight = wMistakes + wTime + wMods + wPp + wAcc;
+            float minAccPos = 25.0f;
+            float availRight = rightEdge - minAccPos;
+            float colScale = (totalRight > availRight && totalRight > 0.0f)
+                ? std::clamp(availRight / totalRight, 0.72f, 1.0f)
+                : 1.0f;
+
+            float cursor = rightEdge;
 
             float posMistakes = -1.0f;
             if (mistakesActive) {
-                cursor -= 6.0f;
+                cursor -= wMistakes * colScale;
                 posMistakes = cursor;
             }
 
             float posTime = -1.0f;
             if (timeActive) {
-                cursor -= 6.5f;
+                cursor -= wTime * colScale;
                 posTime = cursor;
             }
 
             float posMods = -1.0f;
             if (modsActive) {
-                cursor -= 9.5f;
+                cursor -= wMods * colScale;
                 posMods = cursor;
             }
 
             float posPp = -1.0f;
             if (ppParts > 0) {
-                float ppWidth = (ppParts >= 3) ? 27.0f : (ppParts == 2 ? 22.5f : 12.0f);
-                cursor -= ppWidth;
+                cursor -= wPp * colScale;
                 posPp = cursor;
             }
 
-            cursor -= 11.5f;
-            float posAcc = std::max(24.0f, cursor);
+            cursor -= wAcc * colScale;
+            float posAcc = std::max(minAccPos, cursor);
 
-            float normalWidth = std::clamp((posAcc - 3.5f) * 0.44f, 7.5f, 22.0f);
-            float maxWidth = normalWidth / 0.58f;
-            string name = "";
-            float visualLen = 0.0f;
+            float normalWidth = std::clamp((posAcc - 3.5f) * 0.42f, 7.0f, 22.0f);
+            float maxWidth = normalWidth / 0.56f;
+            string trimmedName = "[REDACTED]";
+            float clanWidth = 0.0f;
+            float clanSizeScale = 0.88f;
+            bool hasClans = false;
+            float visualLen = 10.0f;
             if (!PlayerController::IsIncognito(score.player)) {
                 string rawName = (!score.player.name.empty() && score.player.name != "<blank>") ? score.player.name : "[REDACTED]";
-                float clanWidth = 0.0f;
-                string clansLabel = "";
                 if (clansActive && !score.player.clans.empty()) {
+                    hasClans = true;
                     int clanCount = static_cast<int>(score.player.clans.size());
-                    float clanSizeScale = clanCount == 1 ? 0.90f : (clanCount == 2 ? 0.80f : 0.70f);
-                    clansLabel = clanCount == 1 ? "<size=90%>" : (clanCount == 2 ? "<size=80%>" : "<size=70%>");
+                    clanSizeScale = clanCount == 1 ? 0.86f : (clanCount == 2 ? 0.76f : 0.66f);
                     for (auto const& clan : score.player.clans) {
-                        clansLabel += "  <color=" + clan.color + ">" + clan.tag + "</color>";
-                        clanWidth += (utf8VisualWidth(clan.tag) + 1.5f) * clanSizeScale;
+                        clanWidth += (utf8VisualWidth(clan.tag) + 1.4f) * clanSizeScale;
                     }
-                    clansLabel += "</size>";
                 }
-                float allowedNameWidth = std::max(5.5f, maxWidth - clanWidth);
-                string trimmedName = truncateByVisualWidth(rawName, allowedNameWidth, true);
+                float allowedNameWidth = std::max(5.0f, maxWidth - clanWidth);
+                trimmedName = truncateByVisualWidth(rawName, allowedNameWidth, true);
                 visualLen = utf8VisualWidth(trimmedName) + clanWidth;
-                name = "<noparse>" + trimmedName + "</noparse>" + clansLabel;
-            } else {
-                name = "[REDACTED]";
-                visualLen = 10.0f;
             }
 
-            if (visualLen > normalWidth) {
-                int scalePct = std::clamp(
+            int nameScalePct = 100;
+            if (visualLen > normalWidth && visualLen > 0.0f) {
+                nameScalePct = std::clamp(
                     static_cast<int>((normalWidth / visualLen) * 100.0f),
-                    58,
+                    56,
                     98
                 );
-                name = "<size=" + to_string(scalePct) + "%>" + name + "</size>";
+            }
+
+            string name = "<size=" + to_string(nameScalePct) + "%><noparse>" + trimmedName + "</noparse></size>";
+            if (hasClans) {
+                int clanScalePct = std::clamp(static_cast<int>(nameScalePct * clanSizeScale), 46, 88);
+                name += "<size=" + to_string(clanScalePct) + "%>";
+                for (auto const& clan : score.player.clans) {
+                    name += " <color=" + clan.color + ">" + clan.tag + "</color>";
+                }
+                name += "</size>";
             }
 
             auto posTag = [](float p) {
                 return "<pos=" + to_string(static_cast<int>(p + 0.5f)) + "%>";
             };
+            auto scaledPct = [colScale](int basePct) {
+                return std::clamp(static_cast<int>(basePct * colScale), 54, basePct);
+            };
 
             string row = name;
-            row += posTag(posAcc) + "<size=92%>" + formatAcc(score.accuracy) + "</size>";
+            row += posTag(posAcc) + "<size=" + to_string(scaledPct(90)) + "%>" + formatAcc(score.accuracy) + "</size>";
 
             if (posPp >= 0.0f && !ppText.empty()) {
-                if (ppParts >= 3) {
-                    row += posTag(posPp) + "<size=70%>" + ppText + "</size>";
-                } else if (ppParts == 2) {
-                    row += posTag(posPp) + "<size=78%>" + ppText + "</size>";
-                } else {
-                    row += posTag(posPp) + "<size=88%>" + ppText + "</size>";
-                }
+                int ppBase = (ppParts >= 3) ? 68 : (ppParts == 2 ? 76 : 86);
+                row += posTag(posPp) + "<size=" + to_string(scaledPct(ppBase)) + "%>" + ppText + "</size>";
             }
 
             if (posMods >= 0.0f && !score.modifiers.empty()) {
                 string modsColor = darkGold ? BeatLeader::DarkGoldTheme::TextSecondaryHtml : "#CCCCCC";
-                int modScale = score.modifiers.size() > 8 ? 60 : (score.modifiers.size() > 5 ? 68 : 76);
-                row += posTag(posMods) + "<size=" + to_string(modScale) + "%><color=" + modsColor + ">" + truncate(score.modifiers, 12) + "</color></size>";
+                int modScale = score.modifiers.size() > 8 ? 58 : (score.modifiers.size() > 5 ? 66 : 74);
+                row += posTag(posMods) + "<size=" + to_string(scaledPct(modScale)) + "%><color=" + modsColor + ">" + truncate(score.modifiers, 12) + "</color></size>";
             }
 
             if (posTime >= 0.0f) {
                 string timeColor = darkGold ? BeatLeader::DarkGoldTheme::TextMutedHtml : "#AAAAAA";
                 string compactTime = GetCompactRelativeTimeString(score.timeset);
                 if (!compactTime.empty()) {
-                    row += posTag(posTime) + "<size=76%><color=" + timeColor + ">" + compactTime + "</color></size>";
+                    row += posTag(posTime) + "<size=" + to_string(scaledPct(74)) + "%><color=" + timeColor + ">" + compactTime + "</color></size>";
                 }
             }
 
